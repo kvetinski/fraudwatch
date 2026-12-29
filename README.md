@@ -264,11 +264,11 @@ a fresh consume-loop heartbeat, and—on scoring—the loaded model. Readiness g
 false during rebalance, stalled polling, startup, and shutdown. Compose uses
 `/readyz`; use `/livez` only for process-restart decisions.
 
-Application image builds use the host network for dependency downloads. This
-lets builds follow the Linux host's working DNS and VPN routes when Docker's
-default build bridge cannot reach package repositories. This setting applies
-only to Dockerfile build steps; running containers remain on the isolated
-Compose network.
+Local image builds use the host network so dependency downloads follow the
+Linux host's DNS and VPN routes. Kind CI uses Docker's default build network
+and requires no `network.host` entitlement. To use the same build network
+locally, run `make app-build FRAUDWATCH_BUILD_NETWORK=default`. This setting
+only affects Dockerfile build steps. Runtime networking stays unchanged.
 
 Inspect or stop only the application containers with:
 

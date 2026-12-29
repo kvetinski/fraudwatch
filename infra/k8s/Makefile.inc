@@ -171,6 +171,8 @@ k8s-ci-context: ## Refuse unless the active context is the ephemeral FraudWatch 
 			exit 2; \
 		}
 
+# app-build inherits this setting so Bake needs no network.host entitlement in CI.
+k8s-ci-images: export FRAUDWATCH_BUILD_NETWORK := default
 k8s-ci-images: app-build k8s-platform-images k8s-ci-context ## Load exact local images into Kind
 	@eval "$$($(PYTHON3) scripts/image_identity.py)"; \
 		images=( \

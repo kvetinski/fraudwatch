@@ -13,7 +13,7 @@ app-config: ## Validate combined Compose configuration
 	@eval "$$($(PYTHON3) scripts/image_identity.py)"; $(APP_COMPOSE) config --quiet
 	@echo 'Application Compose configuration: OK'
 
-app-build: ## Build immutable role-specific images using host build networking
+app-build: ## Build immutable role-specific images
 	@test -f artifacts/candidate-model/model/MLmodel || { echo 'Run make app-export-model first' >&2; exit 1; }
 	@eval "$$($(PYTHON3) scripts/image_identity.py)"; \
 		$(STACK_COMPOSE) --profile tools build \

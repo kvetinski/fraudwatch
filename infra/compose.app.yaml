@@ -1,7 +1,7 @@
 # Local Linux deployment overlay. Applied on top of infra/compose.yaml.
 # Relative paths are resolved from infra/, i.e. the FIRST Compose file.
-# Application builds use host networking so dependency downloads follow the
-# host's working DNS/VPN routes. Runtime containers still use Compose networks.
+# Local builds use host DNS/VPN routes. Kind CI selects Docker's default
+# build network. Runtime containers still use Compose networks.
 # Prometheus/Grafana remain managed by infra/compose.observability.yaml,
 # using host networking to scrape loopback-only published worker metrics.
 x-app-security: &app-security
@@ -26,7 +26,7 @@ services:
     build:
       context: ../services/ingestion
       dockerfile: Dockerfile
-      network: host
+      network: ${FRAUDWATCH_BUILD_NETWORK:-host}
       args:
         FRAUDWATCH_BUILD_REVISION: ${FRAUDWATCH_BUILD_REVISION:-development}
     environment:
@@ -60,7 +60,7 @@ services:
     build:
       context: ..
       dockerfile: infra/docker/python.Dockerfile
-      network: host
+      network: ${FRAUDWATCH_BUILD_NETWORK:-host}
       target: scoring
       args:
         FRAUDWATCH_BUILD_REVISION: ${FRAUDWATCH_BUILD_REVISION:-development}
@@ -101,7 +101,7 @@ services:
     build:
       context: ..
       dockerfile: infra/docker/python.Dockerfile
-      network: host
+      network: ${FRAUDWATCH_BUILD_NETWORK:-host}
       target: labels
       args:
         FRAUDWATCH_BUILD_REVISION: ${FRAUDWATCH_BUILD_REVISION:-development}
@@ -138,7 +138,7 @@ services:
     build:
       context: ..
       dockerfile: infra/docker/python.Dockerfile
-      network: host
+      network: ${FRAUDWATCH_BUILD_NETWORK:-host}
       target: model-monitor
       args:
         FRAUDWATCH_BUILD_REVISION: ${FRAUDWATCH_BUILD_REVISION:-development}
@@ -162,7 +162,7 @@ services:
     build:
       context: ..
       dockerfile: infra/docker/python.Dockerfile
-      network: host
+      network: ${FRAUDWATCH_BUILD_NETWORK:-host}
       target: operations
       args:
         FRAUDWATCH_BUILD_REVISION: ${FRAUDWATCH_BUILD_REVISION:-development}

@@ -7,7 +7,7 @@ services:
     build:
       context: ..
       dockerfile: infra/docker/python.Dockerfile
-      network: host
+      network: ${FRAUDWATCH_BUILD_NETWORK:-host}
       target: monitor
       args:
         FRAUDWATCH_BUILD_REVISION: ${FRAUDWATCH_BUILD_REVISION:-development}

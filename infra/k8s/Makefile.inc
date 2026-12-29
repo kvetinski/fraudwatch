@@ -44,7 +44,8 @@ k8s-check: ## Check shared Kubernetes tooling
 	@command -v docker >/dev/null
 	@echo 'Shared Kubernetes tools: OK'
 
-k8s-platform-images: ## Cache exact platform and observability images in host Docker
+# A digest pull can leave the tag missing or stale. Kind and Minikube load by tag.
+k8s-platform-images: ## Cache and tag pinned platform and observability images
 	@for image in \
 		"$(K8S_POSTGRES_IMAGE)" \
 		"$(K8S_KAFKA_IMAGE)" \
@@ -55,6 +56,7 @@ k8s-platform-images: ## Cache exact platform and observability images in host Do
 		"$(K8S_ALLOY_IMAGE)" \
 		"$(K8S_KUBE_STATE_METRICS_IMAGE)"; do \
 		if ! docker image inspect "$$image" >/dev/null 2>&1; then docker pull "$$image"; fi; \
+		docker image tag "$$image" "$${image%@*}"; \
 	done
 
 k8s-local-secrets: ## Create/upgrade ignored mode-0600 Minikube credentials

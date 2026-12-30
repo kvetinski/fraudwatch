@@ -9,7 +9,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build -trimpath \
     -ldflags="-s -w -X main.buildRevision=${FRAUDWATCH_BUILD_REVISION}" \
     -o /out/ingestion ./cmd/ingestion
 
-FROM alpine@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
+FROM alpine@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 ARG FRAUDWATCH_BUILD_REVISION=development
 LABEL org.opencontainers.image.title="FraudWatch ingestion" \
       org.opencontainers.image.revision="${FRAUDWATCH_BUILD_REVISION}" \

@@ -33,6 +33,37 @@ to `true` for monthly execution on a GitHub runner. It retains manifests and
 reports for 30 days. A hosted runner can differ from a local performance
 target. Check the actual report and its pass/fail summary before citing it.
 
+## Measured replica comparison
+
+On 30 December 2026, the [same Linux host](benchmarks.md#observed-results)
+ran the bounded procedure twice, once [during Kind image imports](benchmarks/hgb-shared.json)
+and again [after removing the cluster](benchmarks/hgb-repeat.json). Each
+series started with empty PostgreSQL and Kafka volumes. Both used the
+same trained HGB candidate and the first 1,000 transactions per day
+for 1–9 April 2018. Each run also replayed the 9,000 delayed labels.
+The [driver](../scripts/historical_gate.py) at `5bf6d4b` used the worker
+and replay code from `77c8ff3`, unchanged between these revisions.
+
+Each row uses the indicated replica count for both workers. Transaction
+rate divides the decision count by time spent submitting to Kafka and
+waiting for decisions. Overall rate includes labels and checkpoints across
+the replay attempt. Both are in transactions/s. This path bypasses HTTP.
+
+| Replicas | Transaction rate, shared | Transaction rate, repeat | Overall, shared | Overall, repeat |
+|---:|---:|---:|---:|---:|
+| 1 | 320.5 | 342.6 | 284.2 | 303.8 |
+| 2 | 347.5 | 505.1 | 283.2 | 417.8 |
+| 3 | 340.7 | 766.3 | 273.1 | 596.4 |
+
+The three-worker transaction rate met the 500/s target on the repeat
+and missed it during the shared run. With one measurement per condition
+we cannot isolate the cause of the difference.
+
+Both comparisons found identical features and scores across all three
+replica counts for all 9,000 source IDs. The samples cover the first nine
+days only. They cannot establish full-history parity, holdout accuracy
+or sustained capacity. The full 183-day evaluation remains open.
+
 ## Manual procedure
 
 The replay runner requires an explicit, reusable run ID and pins the exact

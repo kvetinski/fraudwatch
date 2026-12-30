@@ -1,0 +1,63 @@
+{
+  "compared_transactions": 9000,
+  "identical": true,
+  "max_feature_absolute_error": 0.0,
+  "max_score_absolute_error": 0.0,
+  "model": {
+    "digest": "sha256:fdfcc63db90a390bf05c7de4bbcdfb57f3ab222acf99a48b560d95d1aed13857",
+    "reference": "models:/fraudwatch-hgb/1"
+  },
+  "runs": [
+    {
+      "attempts": 1,
+      "end_to_end_transactions_per_second": 303.8030573051892,
+      "inferred_finish_attempts": 0,
+      "inferred_work_entries": 0,
+      "interrupted_attempts": 0,
+      "label_path_seconds": 2.615313,
+      "labels": 9000,
+      "max_daily_lag_drain_seconds": 3.038514,
+      "replay_attempt_seconds": 29.624455,
+      "replay_measured_work_seconds": 28.988044,
+      "replicas": 1,
+      "run_id": "repeat-scale-1",
+      "transaction_acknowledged_per_second": 342.6392243104814,
+      "transaction_path_seconds": 26.266695,
+      "transactions": 9000
+    },
+    {
+      "attempts": 1,
+      "end_to_end_transactions_per_second": 417.7644394360162,
+      "inferred_finish_attempts": 0,
+      "inferred_work_entries": 0,
+      "interrupted_attempts": 0,
+      "label_path_seconds": 2.863782,
+      "labels": 9000,
+      "max_daily_lag_drain_seconds": 2.04348,
+      "replay_attempt_seconds": 21.543241,
+      "replay_measured_work_seconds": 20.886476000000002,
+      "replicas": 2,
+      "run_id": "repeat-scale-2",
+      "transaction_acknowledged_per_second": 505.08227818371745,
+      "transaction_path_seconds": 17.818879,
+      "transactions": 9000
+    },
+    {
+      "attempts": 1,
+      "end_to_end_transactions_per_second": 596.4432498496135,
+      "inferred_finish_attempts": 0,
+      "inferred_work_entries": 0,
+      "interrupted_attempts": 0,
+      "label_path_seconds": 2.361217,
+      "labels": 9000,
+      "max_daily_lag_drain_seconds": 1.519823,
+      "replay_attempt_seconds": 15.089449,
+      "replay_measured_work_seconds": 14.415771,
+      "replicas": 3,
+      "run_id": "repeat-scale-3",
+      "transaction_acknowledged_per_second": 766.2614080359878,
+      "transaction_path_seconds": 11.745339,
+      "transactions": 9000
+    }
+  ]
+}

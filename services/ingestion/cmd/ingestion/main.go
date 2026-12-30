@@ -216,6 +216,15 @@ func acceptTransaction(
 	return false, tx.Commit(ctx)
 }
 
+func writeIngestionError(w http.ResponseWriter, status int, code, message string) {
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(map[string]string{
+		"code":       code,
+		"message":    message,
+		"request_id": w.Header().Get("X-Request-ID"),
+	})
+}
+
 func (s *Server) ingest(w http.ResponseWriter, r *http.Request) {
 	started := time.Now()
 	requestID := r.Header.Get("X-Request-ID")
@@ -231,7 +240,7 @@ func (s *Server) ingest(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		s.observeRequest("invalid", time.Since(started))
 		slog.Warn("transaction rejected", "request_id", requestID, "outcome", "invalid", "reason", err.Error(), "duration_ms", time.Since(started).Milliseconds())
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		writeIngestionError(w, http.StatusBadRequest, "invalid_transaction", err.Error())
 		return
 	}
 
@@ -242,13 +251,13 @@ func (s *Server) ingest(w http.ResponseWriter, r *http.Request) {
 	if errors.Is(err, ErrConflict) {
 		s.observeRequest("conflict", time.Since(started))
 		slog.Warn("transaction rejected", "request_id", requestID, "correlation_id", event.TransactionID, "outcome", "conflict", "reason", "transaction_id_reused", "duration_ms", time.Since(started).Milliseconds())
-		http.Error(w, err.Error(), http.StatusConflict)
+		writeIngestionError(w, http.StatusConflict, "transaction_id_reused", err.Error())
 		return
 	}
 	if err != nil {
 		s.observeRequest("unavailable", time.Since(started))
 		slog.Error("transaction acceptance failed", "request_id", requestID, "correlation_id", event.TransactionID, "outcome", "unavailable", "duration_ms", time.Since(started).Milliseconds(), "error", err)
-		http.Error(w, "transaction acceptance unavailable", http.StatusServiceUnavailable)
+		writeIngestionError(w, http.StatusServiceUnavailable, "acceptance_unavailable", "transaction acceptance unavailable")
 		return
 	}
 

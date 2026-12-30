@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -38,13 +39,7 @@ func TestInvalidTransactions(t *testing.T) {
 			"amount":57.16,
 			"occurred_at":"2018-04-01T00:00:31Z"
 		}`,
-		// "zero amount": `{
-		// 	"transaction_id":"x",
-		// 	"customer_id":"596",
-		// 	"terminal_id":"3156",
-		// 	"amount":0,
-		// 	"occurred_at":"2018-04-01T00:00:31Z"
-		// }`,
+		"oversized": strings.Repeat(" ", maxEventBytes+1),
 		"bad timestamp": `{
 			"transaction_id":"x",
 			"customer_id":"596",
@@ -73,10 +68,24 @@ func TestInvalidTransactions(t *testing.T) {
 			)
 			resp := httptest.NewRecorder()
 			server.ingest(resp, req)
+			assertErrorResponse(t, resp, "invalid_transaction")
 
 			if resp.Code != http.StatusBadRequest {
 				t.Fatalf("got %d, expected 400", resp.Code)
 			}
 		})
+	}
+}
+
+func assertErrorResponse(t *testing.T, response *httptest.ResponseRecorder, code string) {
+	t.Helper()
+	var body map[string]string
+	if err := json.Unmarshal(response.Body.Bytes(), &body); err != nil {
+		t.Fatal(err)
+	}
+	if response.Header().Get("Content-Type") != "application/json" ||
+		body["code"] != code || body["message"] == "" || body["request_id"] == "" ||
+		body["request_id"] != response.Header().Get("X-Request-ID") {
+		t.Fatalf("invalid error response: %v", body)
 	}
 }

@@ -179,6 +179,7 @@ func TestOutboxIntegration(t *testing.T) {
 	}
 
 	conflict := send(99.99)
+	assertErrorResponse(t, conflict, "transaction_id_reused")
 	if conflict.Code != http.StatusConflict {
 		t.Fatalf("conflicting request: got %d, want 409",
 			conflict.Code)
@@ -475,4 +476,22 @@ func TestOverlappingPublishersPreserveBatchOrder(t *testing.T) {
 	if err := rows.Err(); err != nil {
 		t.Fatal(err)
 	}
+}
+
+func TestUnavailableError(t *testing.T) {
+	pool, err := pgxpool.New(context.Background(), testDSN)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pool.Close()
+	server := &Server{db: pool}
+	req := httptest.NewRequest(http.MethodPost, "/v1/transactions", strings.NewReader(
+		`{"transaction_id":"offline","customer_id":"1","terminal_id":"1","amount":1,"occurred_at":"2018-04-01T00:00:31Z"}`))
+	req.Header.Set("X-Request-ID", "check-offline")
+	resp := httptest.NewRecorder()
+	server.ingest(resp, req)
+	if resp.Code != http.StatusServiceUnavailable || resp.Header().Get("X-Request-ID") != "check-offline" {
+		t.Fatalf("unexpected outage response: %v", resp)
+	}
+	assertErrorResponse(t, resp, "acceptance_unavailable")
 }

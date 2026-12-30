@@ -215,6 +215,10 @@ A valid new transaction returns `202 Accepted`. Amounts must be finite and
 non-negative, so zero is valid. IDs must be nonempty, timestamps must be RFC
 3339, unknown fields are rejected, and request bodies are limited to 64 KiB.
 
+Ingestion errors return JSON with `code`, `message` and `request_id`. The ID
+matches the `X-Request-ID` header. Codes are `invalid_transaction` (400),
+`transaction_id_reused` (409) and `acceptance_unavailable` (503).
+
 The API only promises durable acceptance into PostgreSQL and the outbox. A
 `202` response does not mean the scoring consumer has already produced a fraud
 decision.

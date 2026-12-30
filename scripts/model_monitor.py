@@ -16,6 +16,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 from fraudwatch_ml.features import FEATURE_NAMES
+from fraudwatch_ml.observability import WorkerHealth, start_worker_metrics
 from fraudwatch_ml.model_integrity import (
     SHA256_PATTERN,
     verify_portable_model_digest,
@@ -82,6 +83,10 @@ def latest_replay_report(model_reference: str, model_digest: str) -> dict | None
     return None
 
 
+class EmptyWindow(SystemExit):
+    """The evaluator queried a valid window before any decisions matured."""
+
+
 def load_rows(
     conn,
     *,
@@ -124,7 +129,7 @@ def load_rows(
         parameters,
     ).fetchall()
     if not rows:
-        raise SystemExit("No decisions matched the model and time window")
+        raise EmptyWindow("No decisions matched the model and time window")
     scores = np.asarray([row[0] for row in rows], dtype=np.float64)
     features = np.asarray(
         [[row[1][name] for name in FEATURE_NAMES] for row in rows],
@@ -266,6 +271,11 @@ def schedule(args) -> None:
     """Evaluate one fixed delayed-label day repeatedly and idempotently."""
     if args.interval_seconds <= 0 or args.label_lag_days < 0:
         raise SystemExit("schedule interval must be positive and label lag nonnegative")
+    health = WorkerHealth(("evaluation",), heartbeat_timeout=args.interval_seconds + 120,
+                          require_assignment=False)
+    if args.health_port:
+        start_worker_metrics(args.health_port, health=health,
+                             bind=os.getenv("FRAUDWATCH_METRICS_BIND", "127.0.0.1"))
     while True:
         now = datetime.now(timezone.utc)
         day = datetime(now.year, now.month, now.day, tzinfo=timezone.utc)
@@ -276,6 +286,7 @@ def schedule(args) -> None:
             start=end - timedelta(days=1),
             end=end,
         )
+        ok = True
         try:
             result = evaluate(scheduled, emit=False)
             print(json.dumps({
@@ -291,7 +302,17 @@ def schedule(args) -> None:
                 "positive_count": result["positive_count"],
                 "alert_eligible": result["alert_eligible"],
             }, separators=(",", ":")), flush=True)
+        except EmptyWindow:
+            print(json.dumps({
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "service": "model-monitor-evaluator",
+                "severity": "INFO",
+                "message": "no decisions in delayed-label window",
+                "window_start": scheduled.start.isoformat(),
+                "window_end": scheduled.end.isoformat(),
+            }), flush=True)
         except (Exception, SystemExit) as exc:
+            ok = False
             print(json.dumps({
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "service": "model-monitor-evaluator",
@@ -302,7 +323,9 @@ def schedule(args) -> None:
                 "window_start": scheduled.start.isoformat(),
                 "window_end": scheduled.end.isoformat(),
             }, separators=(",", ":")), flush=True)
-        time.sleep(args.interval_seconds)
+        health.set_component("evaluation", ok)
+        health.heartbeat()
+        time.sleep(args.interval_seconds if ok else min(60, args.interval_seconds))
 
 
 def main() -> None:
@@ -330,6 +353,7 @@ def main() -> None:
     schedule_parser.add_argument("--baseline", type=Path, default=DEFAULT_BUNDLE / "monitoring-baseline.json")
     schedule_parser.add_argument("--interval-seconds", type=float, default=3600)
     schedule_parser.add_argument("--label-lag-days", type=int, default=7)
+    schedule_parser.add_argument("--health-port", type=int)
     schedule_parser.set_defaults(handler=schedule)
     args = parser.parse_args()
     if hasattr(args, "max_samples") and args.max_samples < 1000:

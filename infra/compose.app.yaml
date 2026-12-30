@@ -144,9 +144,15 @@ services:
         FRAUDWATCH_BUILD_REVISION: ${FRAUDWATCH_BUILD_REVISION:-development}
         FRAUDWATCH_MODEL_DIGEST: ${FRAUDWATCH_MODEL_DIGEST:-unknown}
         FRAUDWATCH_MODEL_BUNDLE_DIGEST: ${FRAUDWATCH_MODEL_BUNDLE_DIGEST:-unknown}
-    command: ["--database-url", "postgres://fraudwatch:fraudwatch_dev@postgres:5432/fraudwatch?sslmode=disable", "schedule", "--baseline", "/models/candidate/monitoring-baseline.json"]
+    command: ["--database-url", "postgres://fraudwatch:fraudwatch_dev@postgres:5432/fraudwatch?sslmode=disable", "schedule", "--health-port", "9104", "--baseline", "/models/candidate/monitoring-baseline.json"]
     environment:
       FRAUDWATCH_BUILD_REVISION: ${FRAUDWATCH_BUILD_REVISION:-development}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9104/readyz', timeout=2).close()"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 45s
     depends_on:
       postgres:
         condition: service_healthy

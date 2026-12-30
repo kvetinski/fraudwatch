@@ -132,3 +132,9 @@ schema can drive alerts. The most recent finished window wins. Recomputing
 an old window cannot make it fresh. Age includes any delay beyond the
 standard seven-day label lag. After 36 hours of staleness the monitor
 disables drift and quality alerts until a fresh matching snapshot arrives.
+
+The model evaluator has its own internal health server on port 9104.
+An empty delayed-label window is normal on a new installation. The scheduler
+reports ready after checking it and leaves the snapshot absent. Database,
+model and evaluation errors mark it unready and retry within a minute.
+A stalled hourly scheduler loses readiness after its interval plus two minutes.

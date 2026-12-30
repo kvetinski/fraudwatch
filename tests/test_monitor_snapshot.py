@@ -35,3 +35,32 @@ def test_snapshot_matches_loaded_model_and_ages_old_recomputations():
         assert monitor.latest_snapshot(conn, ("m", "b", "2")) is None
         assert monitor.latest_snapshot(conn, ("m", "b", "1"))[:2] == (0, 2)
         assert monitor.latest_snapshot(conn, ("m", "a", "1"))[:2] == (259200, 1)
+
+
+@pytest.mark.parametrize("outcome,ready,interval", [("empty", True, 3600), ("failed", False, 60)])
+def test_scheduler_distinguishes_empty_windows_from_evaluation_errors(monkeypatch, outcome, ready, interval):
+    from types import SimpleNamespace
+    from scripts import model_monitor
+
+    snapshots = []
+
+    def evaluate(*args, **kwargs):
+        if outcome == "empty":
+            raise model_monitor.EmptyWindow()
+        raise RuntimeError("database unavailable")
+
+    def serve(port, health, bind):
+        snapshots.append(health)
+
+    def stop(delay):
+        assert delay == interval
+        raise StopIteration
+
+    monkeypatch.setattr(model_monitor, "evaluate", evaluate)
+    monkeypatch.setattr(model_monitor, "start_worker_metrics", serve)
+    monkeypatch.setattr(model_monitor.time, "sleep", stop)
+    options = SimpleNamespace(interval_seconds=3600, health_port=9104, label_lag_days=7,
+                              database_url="", baseline="")
+    with pytest.raises(StopIteration):
+        model_monitor.schedule(options)
+    assert snapshots[0].snapshot()["ready"] is ready

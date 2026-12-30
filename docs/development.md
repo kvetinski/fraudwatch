@@ -386,7 +386,7 @@ report for each of the six application images under the ignored directory
 command after all reports are written. Review lower severity and unfixed
 findings separately.
 
-The [weekly or manual workflow](../.github/workflows/image-audit.yml)
-uses only the synthetic fixture. It retains report JSON for 14 days.
-Keep local reports for real models private until reviewed. The weekly
-job is separate from the pull request smoke test.
+The [audit workflow](../.github/workflows/image-audit.yml) runs weekly,
+on demand and on pull requests touching application or build inputs.
+It uses only the synthetic fixture and retains report JSON for 14 days.
+Keep local reports for real models private until reviewed.

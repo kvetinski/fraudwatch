@@ -2,6 +2,19 @@ name: Local image inventory and vulnerability audit
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/image-audit.yml'
+      - '.dockerignore'
+      - 'Makefile'
+      - 'infra/Makefile.app.inc'
+      - 'infra/compose*.yaml'
+      - 'infra/docker/**'
+      - 'infra/migrations/**'
+      - 'requirements/runtime.lock'
+      - 'fraudwatch_ml/**'
+      - 'scripts/**'
+      - 'services/**'
   schedule:
     - cron: '15 4 * * 1'
 
@@ -31,7 +44,7 @@ jobs:
 
       - name: Retain reports without images, weights or scanner caches
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: image-audit
           path: artifacts/image-audit/reports/**/*.json

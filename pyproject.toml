@@ -34,3 +34,6 @@ streaming = [
 
 [tool.setuptools.packages.find]
 include = ["fraudwatch_ml*"]
+
+[tool.setuptools.package-data]
+fraudwatch_ml = ["handbook.json"]

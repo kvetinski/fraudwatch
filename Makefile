@@ -65,11 +65,8 @@ install: venv ## Install the hash-verified development environment
 	@$(PY) -m pip install --require-hashes -r requirements/dev.lock
 	@$(PY) -m pip install --no-deps --no-build-isolation -e .
 
-data: ## Clone trusted simulated fraud data only if missing
-	@if [ ! -d data/handbook-raw/.git ]; then \
-		mkdir -p data; git clone --depth 1 "$(DATA_REPO)" data/handbook-raw; \
-	fi
-	@test -f data/handbook-raw/data/2018-04-01.pkl || { echo 'Dataset missing daily pickle files' >&2; exit 1; }
+data: ## Fetch the pinned Handbook revision and verify every daily file
+	@$(PYTHON3) -m fraudwatch_ml.handbook "$(DATA_REPO)"
 
 # Kafka's official image runs as UID 1000. Docker may initialize this named volume
 # as root-owned, preventing KRaft metadata creation. This is safe to rerun locally.

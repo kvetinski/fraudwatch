@@ -3,6 +3,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from fraudwatch_ml.handbook import read_day
+
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, roc_auc_score
 from sklearn.pipeline import make_pipeline
@@ -25,7 +27,7 @@ def load_period(start: str, end: str) -> pd.DataFrame:
         raise ValueError(f"No files for {start} to {end}")
 
     return pd.concat(
-        (pd.read_pickle(path) for path in paths),
+        (read_day(path) for path in paths),
         ignore_index=True,
     )
 

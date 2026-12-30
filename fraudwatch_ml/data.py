@@ -2,6 +2,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from fraudwatch_ml.handbook import read_day
+
 
 def load_transactions(
     directory: Path,
@@ -17,6 +19,6 @@ def load_transactions(
         raise ValueError("No transaction files found")
 
     return pd.concat(
-        [pd.read_pickle(p) for p in files],
+        [read_day(p) for p in files],
         ignore_index=True,
     )

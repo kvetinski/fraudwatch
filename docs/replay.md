@@ -1,5 +1,13 @@
 # Historical replay and evaluation
 
+Run `make data` to fetch the [Handbook simulation](https://github.com/Fraud-Detection-Handbook/simulated-data-raw/tree/6e67dbd0a3bfe0d7ec33abc4bce5f37cd4ff0d6a).
+The [manifest](../fraudwatch_ml/handbook.json) pins the revision and
+SHA-256 of each of the 183 daily files. Setup verifies all days, and
+default readers check the bytes again before loading each pickle.
+If verification fails, preserve the existing checkout elsewhere and rerun
+`make data`. Use only trusted inputs for a custom `--dataset-dir`. The
+caller controls the contents of that directory.
+
 The replay runner requires an explicit, reusable run ID and pins the exact
 dataset files, model bytes, feature schema, and Kafka topology in
 `artifacts/replays/RUN_ID/manifest.json`. Export the candidate model once if the

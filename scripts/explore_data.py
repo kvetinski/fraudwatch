@@ -2,6 +2,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from fraudwatch_ml.handbook import read_day
+
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data/handbook-raw/data"
@@ -18,7 +20,7 @@ def main():
     print("Last file:", files[-1].name)
 
     # The dataset source is trusted for this exercise.
-    frames = [pd.read_pickle(path) for path in files]
+    frames = [read_day(path) for path in files]
     df = pd.concat(frames, ignore_index=True)
 
     print("\nSCHEMA")

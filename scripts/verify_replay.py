@@ -7,6 +7,8 @@ from pathlib import Path
 import mlflow.sklearn
 import numpy as np
 import pandas as pd
+
+from fraudwatch_ml.handbook import read_day
 import psycopg
 
 from fraudwatch_ml.benchmark_replay import validate_run_id
@@ -45,7 +47,7 @@ def load_replay_data(
         path = DATA_DIR / f"{day.isoformat()}.pkl"
 
         df = select_day(
-            pd.read_pickle(path),
+            read_day(path),
             per_day,
         ).copy()
 

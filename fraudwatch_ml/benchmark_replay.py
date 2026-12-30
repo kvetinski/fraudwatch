@@ -16,6 +16,8 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 import pandas as pd
+
+from fraudwatch_ml.handbook import read_day
 from prometheus_client.parser import text_string_to_metric_families
 
 from fraudwatch_ml.features import LABEL_DELAY_DAYS
@@ -100,7 +102,7 @@ def iter_day_records(
     if not path.is_file():
         raise FileNotFoundError(path)
 
-    frame = pd.read_pickle(path)
+    frame = read_day(path)
     missing = REQUIRED_COLUMNS.difference(frame.columns)
     if missing:
         raise ValueError(f"Dataset day is missing columns: {sorted(missing)}")

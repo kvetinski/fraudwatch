@@ -16,6 +16,8 @@ from urllib.request import urlopen
 
 import numpy as np
 import pandas as pd
+
+from fraudwatch_ml.handbook import read_day
 from prometheus_client.parser import text_string_to_metric_families
 
 from fraudwatch_ml.benchmark_replay import (
@@ -897,7 +899,7 @@ def main() -> int:
     with psycopg.connect(args.database_url, autocommit=True) as conn:
         for offset in range(config["dataset"]["source_days"]):
             day = start + timedelta(days=offset)
-            frame = pd.read_pickle(dataset_dir / f"{day.isoformat()}.pkl").sort_values(
+            frame = read_day(dataset_dir / f"{day.isoformat()}.pkl").sort_values(
                 ["TX_DATETIME", "TRANSACTION_ID"], kind="stable"
             ).reset_index(drop=True)
             vectors = []

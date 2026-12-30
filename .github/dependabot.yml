@@ -1,0 +1,16 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: gomod
+    directory: /services/ingestion
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directories:
+      - /services/ingestion
+      - /infra/docker
+    schedule:
+      interval: weekly

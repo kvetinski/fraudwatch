@@ -356,13 +356,12 @@ The baseline is intentionally explicit about its remaining gaps:
 
 - Terminal-order reconciliation is intentionally operator-driven and currently
   replays one terminal at a time in memory; bulk recovery scheduling is absent.
-- Python dependencies are hash-locked, but automated dependency and base-image
-  update pull requests are not configured yet.
+- Python dependencies are hash-locked. Dependabot checks GitHub Actions,
+  Go and Docker weekly. Regenerate Python locks manually after changes.
 - SQL migrations are checksum-verified and serialized by an advisory lock, but
   rollback migrations remain operator-authored rather than automatic.
-- CI validates tests and an ephemeral Kind deployment, but immutable GHCR
-  publication, provenance attestations, SBOM publication, and automated
-  dependency updates are not configured yet.
+- CI validates tests and an ephemeral Kind deployment. Signing and publishing
+  model images to a registry remain separate release work.
 - The local Kubernetes observability services are single-replica and use
   node-local persistent volumes; they are designed for development rather
   than highly available monitoring.
@@ -373,3 +372,21 @@ The baseline is intentionally explicit about its remaining gaps:
 
 These constraints make the current system suitable for controlled local
 development and evaluation, not public or production traffic.
+
+
+## Image inventory and package checks
+
+Run `make image-audit` after `make app-build` from the same revision with
+the same model bundle. This requires several GB of temporary disk space.
+The scanner downloads an advisory database, then processes one local image
+archive at a time with networking disabled. It receives no Docker socket.
+The pinned Syft and Trivy containers write an SPDX inventory and an advisory
+report for each of the six application images under the ignored directory
+`artifacts/image-audit/reports/`. Any fixable critical finding fails the
+command after all reports are written. Review lower severity and unfixed
+findings separately.
+
+The [weekly or manual workflow](../.github/workflows/image-audit.yml)
+uses only the synthetic fixture. It retains report JSON for 14 days.
+Keep local reports for real models private until reviewed. The weekly
+job is separate from the pull request smoke test.

@@ -272,3 +272,7 @@ demo-lag: ## Grow and drain scoring lag with a two-minute traffic sample
 .PHONY: demo-redelivery
 demo-redelivery: ## Prove crash recovery, consumer rebalance and bounded shutdown
 	@$(PYTHON3) scripts/demo.py redelivery
+
+.PHONY: image-audit
+image-audit: ## Create SPDX inventories and check all six previously built images
+	@$(PYTHON3) scripts/audit_images.py

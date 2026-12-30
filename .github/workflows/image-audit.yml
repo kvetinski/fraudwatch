@@ -1,0 +1,39 @@
+name: Local image inventory and vulnerability audit
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '15 4 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements/dev.lock
+
+      - name: Build all six roles with synthetic data
+        run: |
+          make install PYTHON3=python
+          .venv/bin/python scripts/build_ci_model_fixture.py --output artifacts/candidate-model
+          make app-build PYTHON3=python FRAUDWATCH_BUILD_NETWORK=default
+
+      - name: Check local images and create SPDX inventories
+        run: make image-audit PYTHON3=python
+
+      - name: Retain reports without images, weights or scanner caches
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: image-audit
+          path: artifacts/image-audit/reports/**/*.json
+          if-no-files-found: warn
+          retention-days: 14

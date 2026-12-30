@@ -115,3 +115,20 @@ destination requires environment-specific credentials.
 On first startup, the one-shot `loki-init` service creates Loki's storage
 directories with ownership for its non-root UID. A successful exited init
 container is expected in `make obs-status` and does not indicate a failure.
+
+## Monitor readiness and model changes
+
+The independent monitor serves `/livez`, `/readyz` and `/metrics` on port
+9103. Readiness requires a successful collection of Kafka and database
+state within 120 seconds. During a scoring outage the monitor continues
+reporting lag and outbox state. The model metrics clear until the scoring
+endpoint identifies its loaded model again.
+
+The monitor reads `fraudwatch_scoring_model_info` from the scoring service
+or local port 9101. Set `FRAUDWATCH_SCORING_METRICS_URL` to point at the
+scorer when using a different host port. All replicas must serve one
+model. Only snapshots matching the live reference, digest and feature
+schema can drive alerts. The most recent finished window wins. Recomputing
+an old window cannot make it fresh. Age includes any delay beyond the
+standard seven-day label lag. After 36 hours of staleness the monitor
+disables drift and quality alerts until a fresh matching snapshot arrives.

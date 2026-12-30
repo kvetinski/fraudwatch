@@ -44,16 +44,17 @@ spec:
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef: {name: fraudwatch-secrets, key: DATABASE_URL_READ_ONLY}
+            - {name: FRAUDWATCH_SCORING_METRICS_URL, value: "http://scoring:9101/metrics"}
             - {name: FRAUDWATCH_MONITOR_METRICS_PORT, value: "9103"}
           ports:
             - {name: metrics, containerPort: 9103}
           livenessProbe:
-            httpGet: {path: /metrics, port: metrics}
+            httpGet: {path: /livez, port: metrics}
             periodSeconds: 15
             timeoutSeconds: 3
             failureThreshold: 4
           readinessProbe:
-            httpGet: {path: /metrics, port: metrics}
+            httpGet: {path: /readyz, port: metrics}
             periodSeconds: 5
             timeoutSeconds: 3
             failureThreshold: 3

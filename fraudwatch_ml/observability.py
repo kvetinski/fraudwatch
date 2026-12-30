@@ -29,7 +29,8 @@ class WorkerHealth:
     """Thread-safe liveness/readiness state for a Kafka database worker."""
 
     def __init__(self, required_components: Iterable[str], *,
-                 heartbeat_timeout: float = 15.0, clock=time.monotonic):
+                 heartbeat_timeout: float = 15.0, clock=time.monotonic,
+                 require_assignment: bool = True):
         if heartbeat_timeout <= 0:
             raise ValueError("heartbeat_timeout must be positive")
         self._components = {name: False for name in required_components}
@@ -38,6 +39,7 @@ class WorkerHealth:
         self._heartbeat_timeout = heartbeat_timeout
         self._clock = clock
         self._last_heartbeat: float | None = None
+        self._require_assignment = require_assignment
         self._assigned_partitions = 0
         self._stopping = False
         self._lock = threading.Lock()
@@ -73,7 +75,7 @@ class WorkerHealth:
             ready = (
                 not self._stopping
                 and all(self._components.values())
-                and self._assigned_partitions > 0
+                and (not self._require_assignment or self._assigned_partitions > 0)
                 and age is not None
                 and age <= self._heartbeat_timeout
             )

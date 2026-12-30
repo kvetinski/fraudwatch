@@ -132,3 +132,15 @@ def test_worker_http_separates_liveness_from_readiness():
         server.shutdown()
         server.server_close()
         thread.join(timeout=2)
+
+
+def test_monitor_readiness_requires_fresh_collection_without_partition_assignment():
+    now = [5.0]
+    health = WorkerHealth(("collection",), require_assignment=False, heartbeat_timeout=120,
+                          clock=lambda: now[0])
+    assert not health.snapshot()["ready"]
+    health.set_component("collection", True)
+    health.heartbeat()
+    assert health.snapshot()["ready"]
+    now[0] += 121
+    assert not health.snapshot()["ready"]

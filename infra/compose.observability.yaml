@@ -19,7 +19,7 @@ services:
       FRAUDWATCH_MONITOR_METRICS_PORT: "9103"
       FRAUDWATCH_MONITOR_INTERVAL_SECONDS: "15"
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9103/metrics', timeout=2).close()"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9103/readyz', timeout=2).close()"]
       interval: 15s
       timeout: 5s
       retries: 4

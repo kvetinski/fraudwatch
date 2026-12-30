@@ -9,13 +9,17 @@ import os
 import signal
 import threading
 import time
+from urllib.request import urlopen
 
 import psycopg
 from confluent_kafka import Consumer, TopicPartition
-from prometheus_client import Counter, Gauge, Histogram, start_http_server
+from prometheus_client import Counter, Gauge, Histogram
+from prometheus_client.parser import text_string_to_metric_families
 
 from fraudwatch_ml.features import FEATURE_NAMES
 from fraudwatch_ml.json_logging import configure_json_logging
+from fraudwatch_ml.model_integrity import SHA256_PATTERN
+from fraudwatch_ml.observability import WorkerHealth, start_worker_metrics
 
 logger = logging.getLogger("fraudwatch.monitor")
 
@@ -45,7 +49,7 @@ decisions = Gauge("fraudwatch_decisions", "Current projected fraud decisions")
 label_coverage = Gauge("fraudwatch_label_coverage_ratio", "Fraction of decisions with delayed labels")
 model_info = Gauge(
     "fraudwatch_deployed_model_info",
-    "Models represented in current decisions",
+    "Model reported by the live scoring endpoint",
     ("model_reference", "model_digest", "feature_schema_version"),
 )
 monitor_success = Gauge("fraudwatch_monitor_last_success_unixtime", "Unix time of last complete monitor collection")
@@ -64,9 +68,46 @@ quality = Gauge("fraudwatch_model_quality", "Latest delayed-label quality metric
 quality_degradation = Gauge("fraudwatch_model_quality_degradation_ratio", "Relative degradation from validation baseline", ("metric",))
 
 
+def scoring_identity():
+    url = os.getenv("FRAUDWATCH_SCORING_METRICS_URL", "http://127.0.0.1:9101/metrics")
+    try:
+        with urlopen(url, timeout=2) as response:
+            families = text_string_to_metric_families(response.read().decode())
+            labels, = [
+                sample.labels for family in families for sample in family.samples
+                if sample.name == "fraudwatch_scoring_model_info"
+            ]
+        identity = (labels["model_reference"], labels["model_digest"], labels["feature_schema_version"])
+        if not all(identity) or not SHA256_PATTERN.fullmatch(identity[1]):
+            raise ValueError("Invalid scoring identity")
+        return identity
+    except (OSError, KeyError, ValueError):
+        # A scorer outage must not obscure backlog and group-offset signals.
+        monitor_errors.labels(source="scoring").inc()
+        return None
+
+
+def latest_snapshot(conn, identity):
+    if identity is None:
+        return None
+    return conn.execute("""
+        SELECT EXTRACT(EPOCH FROM greatest(now() - evaluated_at,
+                   now() - window_end - interval '7 days', interval '0 seconds')),
+               sample_count, labeled_count, positive_count, label_coverage,
+               alert_eligible, score_psi, feature_psi, fraud_prevalence,
+               average_precision, roc_auc, precision_at_1pct, recall_at_1pct,
+               quality_degradation
+        FROM model_monitor_snapshots
+        WHERE model_reference = %s AND model_digest = %s AND feature_schema_version = %s
+          AND window_end <= now()
+        ORDER BY window_end DESC, evaluated_at DESC, id DESC LIMIT 1
+    """, identity).fetchone()
+
+
 class Monitor:
     def __init__(self):
         self.stop = threading.Event()
+        self.health = WorkerHealth(("collection",), heartbeat_timeout=120, require_assignment=False)
         self.consumers = {
             group: Consumer({
                 "bootstrap.servers": KAFKA_BROKERS,
@@ -102,6 +143,7 @@ class Monitor:
                 lag.labels(**labels).set(max(0, high - offset))
 
     def collect_database(self) -> None:
+        identity = scoring_identity()
         # Keep every collection in one consistent, explicitly read-only
         # PostgreSQL snapshot. This protects the database even when a caller
         # supplies credentials that would otherwise be allowed to write.
@@ -145,25 +187,9 @@ class Monitor:
             decisions.set(decision_count)
             label_coverage.set(labeled_count / decision_count if decision_count else 0)
             model_info.clear()
-            for reference, digest, schema in conn.execute("""
-                SELECT DISTINCT model_reference, model_digest,
-                                feature_schema_version
-                FROM fraud_decisions
-            """).fetchall():
-                model_info.labels(
-                    model_reference=reference,
-                    model_digest=digest,
-                    feature_schema_version=schema,
-                ).set(1)
-
-            row = conn.execute("""
-                SELECT EXTRACT(EPOCH FROM now() - evaluated_at), sample_count,
-                       labeled_count, positive_count, label_coverage,
-                       alert_eligible, score_psi, feature_psi,
-                       fraud_prevalence, average_precision, roc_auc,
-                       precision_at_1pct, recall_at_1pct, quality_degradation
-                FROM model_monitor_snapshots ORDER BY evaluated_at DESC, id DESC LIMIT 1
-            """).fetchone()
+            if identity:
+                model_info.labels(*identity).set(1)
+            row = latest_snapshot(conn, identity)
             if row is not None:
                 snapshot_present.set(1)
                 snapshot_age.set(row[0])
@@ -171,7 +197,7 @@ class Monitor:
                 snapshot_labeled.set(row[2])
                 snapshot_positives.set(row[3])
                 snapshot_label_coverage.set(row[4])
-                snapshot_eligible.set(int(row[5]))
+                snapshot_eligible.set(int(row[5] and row[0] <= 129600))
                 score_psi.set(row[6])
                 feature_psi.clear()
                 for name in FEATURE_NAMES:
@@ -224,9 +250,12 @@ class Monitor:
                     monitor_duration.labels(source=source).observe(time.monotonic() - started)
             if complete:
                 monitor_success.set(time.time())
+                self.health.set_component("collection", True)
+                self.health.heartbeat()
             self.stop.wait(COLLECTION_INTERVAL)
 
     def close(self) -> None:
+        self.health.stop()
         self.stop.set()
         for consumer in self.consumers.values():
             consumer.close()
@@ -238,8 +267,8 @@ def main() -> None:
         raise ValueError("FRAUDWATCH_MONITOR_INTERVAL_SECONDS must be positive")
     port = int(os.getenv("FRAUDWATCH_MONITOR_METRICS_PORT", "9103"))
     bind = os.getenv("FRAUDWATCH_METRICS_BIND", "127.0.0.1")
-    start_http_server(port, addr=bind)
     monitor = Monitor()
+    start_worker_metrics(port, health=monitor.health, bind=bind)
     for signum in (signal.SIGINT, signal.SIGTERM):
         signal.signal(signum, lambda *_args: monitor.stop.set())
     logger.info("monitor started", extra={"port": port, "groups": json.dumps(GROUPS, sort_keys=True)})

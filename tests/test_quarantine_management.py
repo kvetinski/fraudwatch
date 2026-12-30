@@ -8,7 +8,7 @@ from urllib.error import HTTPError, URLError
 
 import pytest
 
-psycopg = pytest.importorskip("psycopg")
+import psycopg
 from psycopg.rows import dict_row
 
 from fraudwatch_ml.quarantine import InvalidTransaction, store_quarantined

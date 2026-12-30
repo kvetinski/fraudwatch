@@ -37,3 +37,29 @@ include = ["fraudwatch_ml*"]
 
 [tool.setuptools.package-data]
 fraudwatch_ml = ["handbook.json"]
+
+[tool.ruff]
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+# Configure native thread limits before importing NumPy and MLflow.
+"services/scoring/worker.py" = ["E402"]
+# The operator CLI adds the repository root before importing local modules.
+"scripts/terminal_reconciliation.py" = ["E402"]
+
+[tool.mypy]
+python_version = "3.12"
+follow_imports = "silent"
+ignore_missing_imports = true
+files = [
+    "fraudwatch_ml/contracts.py",
+    "fraudwatch_ml/event_ledger.py",
+    "fraudwatch_ml/handbook.py",
+    "fraudwatch_ml/labels.py",
+    "fraudwatch_ml/model_integrity.py",
+    "fraudwatch_ml/online_features.py",
+    "fraudwatch_ml/reconciliation.py",
+]

@@ -33,7 +33,7 @@ before creating a fresh one. Setup already includes the metrics client.
 
 Python installation and container builds consume hash-verified locks under
 `requirements/`. Change dependency ranges in `pyproject.toml`, run `make lock`,
-review both lock-file diffs, and then run `make install`. Never hand-edit a lock.
+review the lock-file diffs, and then run `make install`. Never hand-edit a lock.
 
 Run the host processes in separate terminals:
 
@@ -308,6 +308,7 @@ and incident triage order are documented in
 ## Tests
 
 ```bash
+make quality       # locked Ruff checks and mypy on the core event paths
 make test          # Python and Go, including database integration and Go race checks
 make test-python
 make test-go
@@ -322,6 +323,10 @@ For a fast Python-only check without database integration:
 ```
 
 Database-dependent cases are skipped when `TEST_DATABASE_URL` is not set.
+
+Run `make quality` after installing the project. The Python checks use
+`requirements/quality.lock`. Regenerate it together with the development
+and runtime locks using `make lock` after changing dependency inputs.
 
 ## Repository layout
 

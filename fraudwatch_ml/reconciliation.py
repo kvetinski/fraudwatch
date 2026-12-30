@@ -514,28 +514,28 @@ def _snapshot(
                 "payload_sha256": item.payload_hash.hex(),
             }
         )
-    for item in labels:
+    for label in labels:
         records.append(
             {
-                "kind": "pending_label" if item.pending else "label",
-                "transaction_id": item.transaction_id,
-                "fraud_label": item.fraud_label,
-                "observed_at": _timestamp(item.observed_at),
+                "kind": "pending_label" if label.pending else "label",
+                "transaction_id": label.transaction_id,
+                "fraud_label": label.fraud_label,
+                "observed_at": _timestamp(label.observed_at),
                 "source": [
-                    item.source_topic,
-                    item.source_partition,
-                    item.source_offset,
+                    label.source_topic,
+                    label.source_partition,
+                    label.source_offset,
                 ],
-                "payload_sha256": item.payload_hash.hex(),
+                "payload_sha256": label.payload_hash.hex(),
             }
         )
-    for item in quarantines:
+    for quarantine in quarantines:
         records.append(
             {
                 "kind": "ordering_quarantine",
-                "quarantine_id": item.quarantine_id,
-                "event_ledger_id": item.event_ledger_id,
-                "status": item.status,
+                "quarantine_id": quarantine.quarantine_id,
+                "event_ledger_id": quarantine.event_ledger_id,
+                "status": quarantine.status,
             }
         )
     return SourceSnapshot(
@@ -739,7 +739,7 @@ def _reference_features(
 ) -> np.ndarray:
     at = pd.Timestamp(_utc(current.occurred_at))
     base = base_features_one(at, current.event.amount)
-    values = []
+    values: list[float] = []
     for days in TERMINAL_WINDOWS_DAYS:
         lower = at - pd.Timedelta(days=LABEL_DELAY_DAYS + days)
         upper = at - pd.Timedelta(days=LABEL_DELAY_DAYS)
@@ -828,11 +828,11 @@ def replay_run(conn, scorer, *, run_id: int) -> ReconciliationRun:
                 item.occurred_at,
             )
         labels = {item.transaction_id: item for item in snapshot.labels}
-        for item in snapshot.labels:
+        for label in snapshot.labels:
             history.record_label(
-                item.transaction_id,
-                item.fraud_label,
-                item.observed_at,
+                label.transaction_id,
+                label.fraud_label,
+                label.observed_at,
             )
 
         version_rows = conn.execute(

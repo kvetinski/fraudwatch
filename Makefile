@@ -60,6 +60,15 @@ lock: lock-tools ## Regenerate hash-verified Python runtime and development lock
 		--allow-unsafe --no-emit-index-url --no-emit-trusted-host \
 		--extra dev --extra tooling --extra mlops --extra streaming \
 		-o requirements/dev.lock pyproject.toml
+	@$(PIP_COMPILE) --generate-hashes --strip-extras --no-header \
+		--no-emit-index-url --no-emit-trusted-host \
+		-o requirements/quality.lock requirements/quality.in
+
+.PHONY: quality
+quality: venv ## Run locked Python lint and type checks after make install
+	@$(PY) -m pip install --require-hashes -r requirements/quality.lock
+	@$(PY) -m ruff check --config pyproject.toml fraudwatch_ml scripts services tests
+	@$(PY) -m mypy --config-file pyproject.toml
 
 install: venv ## Install the hash-verified development environment
 	@$(PY) -m pip install --require-hashes -r requirements/dev.lock

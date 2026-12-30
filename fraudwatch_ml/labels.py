@@ -108,6 +108,7 @@ def store_label(
     ):
         raise RuntimeError("Label source coordinates must be provided together")
 
+    normalized_key: bytes | None = None
     if kafka_key is not _KAFKA_KEY_NOT_PROVIDED:
         expected_key = transaction_id.encode("utf-8")
         if kafka_key != expected_key:
@@ -115,6 +116,7 @@ def store_label(
                 "Kafka key must equal transaction_id",
                 reason_code="label.kafka_key_mismatch",
             )
+        normalized_key = expected_key
 
     with conn.transaction():
         lock_transaction(conn, transaction_id)
@@ -194,11 +196,6 @@ def store_label(
             return False
 
         if transaction is None:
-            normalized_key = (
-                None
-                if kafka_key is _KAFKA_KEY_NOT_PROVIDED
-                else kafka_key
-            )
             conn.execute(
                 """
                 INSERT INTO pending_fraud_labels (
@@ -224,9 +221,7 @@ def store_label(
             source_topic=source_topic,
             source_partition=source_partition,
             source_offset=source_offset,
-            kafka_key=(
-                None if kafka_key is _KAFKA_KEY_NOT_PROVIDED else kafka_key
-            ),
+            kafka_key=normalized_key,
             kafka_payload=payload,
         )
         insert_active_label(conn, transaction_id, label, observed_at)

@@ -37,6 +37,9 @@ jobs:
       - name: Install hash-locked Python environment
         run: make install PYTHON3=python
 
+      - name: Lint Python and type-check the event and reconciliation paths
+        run: make quality
+
       - name: Check generated and compiled source
         shell: bash
         run: |

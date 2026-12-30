@@ -13,7 +13,7 @@ from fraudwatch_ml.features import (
 
 @dataclass
 class HistoricalTransaction:
-    transaction_id: int
+    transaction_id: int | str
     terminal_id: str
     occurred_at: pd.Timestamp
     fraud_label: Optional[int] = None
@@ -27,7 +27,7 @@ class TerminalHistory:
 
     def record_transaction(
         self,
-        transaction_id: int,
+        transaction_id: int | str,
         terminal_id: str,
         occurred_at,
     ):
@@ -58,7 +58,7 @@ class TerminalHistory:
 
     def record_label(
         self,
-        transaction_id: int,
+        transaction_id: int | str,
         fraud_label: int,
         observed_at,
     ):

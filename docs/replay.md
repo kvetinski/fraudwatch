@@ -8,6 +8,31 @@ If verification fails, preserve the existing checkout elsewhere and rerun
 `make data`. Use only trusted inputs for a custom `--dataset-dir`. The
 caller controls the contents of that directory.
 
+## Automated evaluation
+
+Use a fresh checkout and empty development database with no other workers
+or writers. This path trains a numbered model and can take hours. The
+[synthetic demo](demo.md) uses separate inputs and must be stopped first.
+
+```bash
+make model-bootstrap app-export-model migrate topics
+.venv/bin/python scripts/historical_gate.py --prefix local-001
+```
+
+The helper starts new scoring and label workers on ports 9201–9203 and
+9301–9303 for each run. It compares three 9,000-event workloads and
+the full 183 days using the same model. Use `--samples-only` for just
+the three samples. Choose a new prefix per attempt. For resuming an
+individual manifest use the manual procedure below.
+
+The [evaluation workflow](../.github/workflows/evaluation.yml) supports
+manual dispatch. Set the repository variable `FRAUDWATCH_MONTHLY_REPLAY`
+to `true` for monthly execution on a GitHub runner. It retains manifests and
+reports for 30 days. A hosted runner can differ from a local performance
+target. Check the actual report and its pass/fail summary before citing it.
+
+## Manual procedure
+
 The replay runner requires an explicit, reusable run ID and pins the exact
 dataset files, model bytes, feature schema, and Kafka topology in
 `artifacts/replays/RUN_ID/manifest.json`. Export the candidate model once if the

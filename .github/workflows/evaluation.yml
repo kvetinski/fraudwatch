@@ -1,0 +1,52 @@
+name: Historical model evaluation
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '20 3 1 * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: historical-model-evaluation
+  cancel-in-progress: false
+
+jobs:
+  replay:
+    if: github.event_name == 'workflow_dispatch' || vars.FRAUDWATCH_MONTHLY_REPLAY == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      COMPOSE_PROJECT_NAME: fraudwatch-eval
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements/dev.lock
+
+      - name: Train and verify a real candidate
+        run: make model-bootstrap app-export-model migrate topics PYTHON3=python
+
+      - name: Compare one, two and three replicas and evaluate all 183 days
+        run: .venv/bin/python scripts/historical_gate.py --prefix "ci-${GITHUB_RUN_ID}"
+
+      - name: Retain v2 evidence even for failed gates
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: evaluation-reports
+          path: |
+            artifacts/replays/*/manifest.json
+            artifacts/replays/*/phase-3.12-report.json
+            artifacts/replays/*/phase-3.12-report.md
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Stop disposable services
+        if: always()
+        run: make down

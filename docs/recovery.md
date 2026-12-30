@@ -189,3 +189,89 @@ Use the same demo revision throughout the drill.
 The test uses local child processes and changes no production worker code.
 If interrupted, restart the original scorer with `make demo` and inspect
 the group before repeating the test.
+
+## Retention and restore rehearsal
+
+Keep the transaction outbox, valid event ledger, versions, label history,
+quarantine audit and model identity for as long as decisions may need
+reconstruction. There is no automatic archival policy for those tables.
+Only the explicit quarantine payload cleanup above has a 30-day minimum.
+Check actual broker retention settings and disk capacity before relying on
+replay. Keep independent copies of source data and model bundles beyond
+the required replay horizon. Demo cleanup intentionally removes its volumes.
+
+For a durable development installation, pause writers and allow the outbox
+and both groups to drain. Record the deployed commit, model digest, topic
+metadata and offsets. Take a PostgreSQL custom-format backup alongside
+a consistent broker snapshot or a complete, ordered source archive.
+Protect these copies as sensitive data, keep them off the application host
+and rehearse restoration before discarding previous copies.
+
+The following Bash subshell exercises **only the PostgreSQL portion** against
+a running idle demo. It creates a private dump and an empty PostgreSQL 17
+container without networking. The trap stops just that container. Move
+the printed dump to protected storage or discard it after inspection.
+
+```bash
+(
+set -eu
+umask 077
+project=$(cat .fraudwatch-demo/project)
+source_db=$(docker compose -p "$project" -f .fraudwatch-demo/checkout/infra/compose.yaml ps -q postgres)
+test -n "$source_db"
+archive=$(mktemp)
+docker exec "$source_db" pg_dump -U fraudwatch -Fc fraudwatch > "$archive"
+target=$(docker run --rm -d --network none -e POSTGRES_USER=fraudwatch \
+  -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17-alpine)
+trap 'docker stop "$target" >/dev/null' EXIT
+for i in $(seq 1 60); do
+  if docker exec "$target" pg_isready -U fraudwatch -h 127.0.0.1 >/dev/null; then break; fi
+  sleep 1
+done
+docker exec -i "$target" pg_restore -U fraudwatch -d fraudwatch \
+  --no-owner --no-privileges --exit-on-error --single-transaction < "$archive"
+query='SELECT (SELECT count(*) FROM schema_migrations),
+  (SELECT count(*) FROM transactions),
+  (SELECT count(*) FROM outbox_events WHERE delivered_at IS NULL),
+  (SELECT count(*) FROM fraud_decisions),
+  (SELECT count(*) FROM fraud_decision_versions),
+  (SELECT count(*) FROM event_quarantine),
+  (SELECT count(*) FROM valid_event_ledger)'
+before=$(docker exec "$source_db" psql -U fraudwatch -d fraudwatch -Atc "$query")
+after=$(docker exec "$target" psql -U fraudwatch -d fraudwatch -Atc "$query")
+printf 'Source %s\nRestore %s\nArchive %s\n' "$before" "$after" "$archive"
+test "$before" = "$after"
+)
+```
+
+One rehearsal matched 14 migrations, 117,006 transactions, decisions,
+versions and ledger rows each, zero pending outbox rows and zero quarantine
+rows. Counts check the shape of the restore. Before trusting a recovery,
+compare the migration checksums, model digests, sampled payloads and scores,
+label projections and unresolved cases against the captured source state.
+
+## If Kafka loses its log
+
+1. Stop ingestion, publishers, historical replay and workers. Preserve
+   the remaining database and broker state before attempting repair.
+   Identify the affected time range and compare accepted IDs, delivered
+   outbox offsets, ledger entries, quarantine and decisions. A delivered
+   row proves that the broker acknowledged the event at publication time.
+2. Prefer a consistent backup of both services. Restore into an isolated
+   environment. Check every committed offset against the restored log
+   bounds and the corresponding durable effects before restarting consumers.
+   Do not attach a new empty broker to the old database. Reused topic,
+   partition and offset triples can conflict with recorded source identities.
+3. If no matching broker backup exists, rebuild into a **new** stack
+   from authoritative sources. For the Handbook workload use the
+   [pinned replay](replay.md) with the original model and data. For API
+   traffic use original payloads and IDs in terminal order. Restore delayed
+   labels from their own ordered source with the original observation times.
+   An HTTP retry against the existing database can return a duplicate
+   without recreating a delivered event. Never bulk-clear delivery markers.
+4. Keep the prior audit and reconciliation history. Compare decisions,
+   versions, labels, quarantine and blocks per ID before considering a
+   cutover. Run a fresh canary and verify outbox delivery and both group
+   offsets. If any source is missing, record the gap and keep the affected
+   traffic paused. The outbox alone cannot recover direct Kafka writes,
+   missing labels or the old audit history.

@@ -84,3 +84,49 @@ Exact image tags derive from runtime source inputs. Scoring and model-monitor
 tags additionally include the serialized model and complete bundle digests.
 The model, monitoring baseline, and manifest are embedded read-only rather than
 mounted from a workstation path.
+
+## Reliability behavior
+
+- Identical API retries are accepted as duplicates; reusing a transaction ID
+  with a different payload returns `409 Conflict`.
+- Outbox publication can be retried. Consumer-side idempotency prevents an
+  already stored transaction from creating a duplicate decision.
+- Deterministically invalid transaction and label records are written to the
+  durable `event_quarantine` ledger before their offsets are acknowledged.
+  The ledger preserves Kafka coordinates, original bytes, a SHA-256 digest,
+  stable reason code, status, and operator audit history. PostgreSQL is the
+  dead-letter source of truth; there is no second Kafka dead-letter topic.
+- Label and transaction workers acquire the same transaction-ID lock before a
+  terminal lock. This closes the cross-topic arrival race, and all terminal
+  history windows are calculated in one PostgreSQL statement and snapshot.
+- A late event that would invalidate a terminal's feature history is
+  quarantined and creates a durable terminal-order block in the same database
+  transaction. Later events for that terminal are quarantined; unrelated
+  terminals continue processing.
+- Terminal-order blocks are deliberately fail-closed. Valid source events and
+  every decision version are retained. An operator can unblock only after a
+  pinned-model replay verifies source and candidate hashes plus independent
+  feature parity, then atomically promotes the new projection.
+- Infrastructure failures are classified separately from model/code failures.
+  Both fail closed without acknowledging the current record; supervised workers
+  can restart and retry transient failures, while model/code failures require
+  investigation.
+- `SIGINT` and `SIGTERM` stop polling for new work. A record already being
+  processed finishes its PostgreSQL-plus-Kafka-commit boundary before the
+  consumer closes; a record fetched after shutdown remains unacknowledged.
+- Metrics are operational signals, not an audit log. PostgreSQL remains the
+  source of truth.
+
+## Event contracts
+
+The versioned JSON Schemas in [`contracts/`](../contracts/README.md) define the
+authoritative transaction and delayed-label envelopes. A shared fixture corpus
+is executed by both Go and Python tests to prevent ingress and stream validation
+from drifting independently.
+
+Transactions contain exactly `transaction_id`, `customer_id`, `terminal_id`,
+`amount`, and `occurred_at`. Events reject unknown fields, missing or null
+amounts, booleans, negative or nonfinite values, whitespace-only IDs, loose or
+timezone-free timestamps, payloads over 64 KiB, and Kafka keys different from
+`terminal_id`. Zero remains a valid amount, and accepted timestamps normalize
+to UTC.

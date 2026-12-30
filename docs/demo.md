@@ -61,3 +61,16 @@ docker ps -a --filter "label=com.docker.compose.project=$(cat .fraudwatch-demo/p
 
 A port conflict means another service owns the address. Stop that service
 only if it belongs to you. If a dependency download fails, retry `make demo`.
+
+## See Kafka buffering work
+
+Run `make demo-obs`, then `make demo-lag` by itself. In Grafana open
+**FraudWatch — Streaming** with a five-minute range. The driver sends
+12,000 events at a target of 100 requests/s, stops the scoring container
+for 40 seconds and restarts it. During the pause the API keeps accepting
+transactions. Watch consumer lag grow and drain. The driver checks all
+decisions, their model digests and committed offsets. Allow a further
+15–30 seconds for the monitor and Prometheus to refresh.
+
+For [performance measurements](benchmarks.md), use a separate run with no
+interruption. The load drivers share a Kafka group and detect other writers.

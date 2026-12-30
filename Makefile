@@ -264,3 +264,7 @@ demo-benchmark: ## Measure three five-minute windows and an uncapped burst
 
 demo-benchmark-quick: ## Smoke-test the measurement path with one short window
 	@$(PYTHON3) scripts/demo.py quick
+
+.PHONY: demo-lag
+demo-lag: ## Grow and drain scoring lag with a two-minute traffic sample
+	@$(PYTHON3) scripts/demo.py lag

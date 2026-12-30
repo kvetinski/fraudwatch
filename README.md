@@ -123,16 +123,15 @@ From the repository root:
 
 ```bash
 make setup
-make obs-install
 make test
 ```
 
 `make setup` creates `.venv`, installs the project, downloads the local dataset,
 starts Kafka and PostgreSQL, applies migrations, creates both Kafka topics, and
 bootstraps an MLflow candidate model, then exports and verifies its portable
-runtime bundle. `make obs-install` remains available as a small standalone
-metrics-client installation target; `make install` already includes it through
-the streaming dependencies.
+runtime bundle. Repeat setup reuses a verified export from the same MLflow
+run. Move older exports without a run ID or a different candidate aside
+before creating a fresh one. Setup already includes the metrics client.
 
 Python installation and container builds consume hash-verified locks under
 `requirements/`. Change dependency ranges in `pyproject.toml`, run `make lock`,
@@ -228,7 +227,6 @@ reusing the Kafka and PostgreSQL volumes from `infra/compose.yaml`.
 ```bash
 make migrate
 make topics
-make app-export-model
 make app-config
 make app-build
 make app-up
@@ -293,7 +291,7 @@ PostgreSQL, three-partition single-node Kafka, and the observability stack into
 the dedicated persistent Minikube profile named `fraudwatch`:
 
 ```bash
-make app-export-model       # omit when artifacts/candidate-model already exists
+make app-export-model       # if setup has not exported the candidate
 make k8s-local-up
 make k8s-local-status
 make k8s-local-smoke
@@ -360,10 +358,11 @@ independent committed lag for both consumer groups, durable reliability state,
 and delayed-label drift/quality metrics.
 
 For a candidate exported before monitoring baselines were introduced, create
-its reference bins once, then evaluate a window:
+its reference bins from labeled decisions. Set `DATASET_FINGERPRINT` to the
+matching dataset fingerprint first, then evaluate a window.
 
 ```bash
-make model-monitor-baseline
+make model-monitor-baseline MODEL_MONITOR_ARGS="--dataset-fingerprint ${DATASET_FINGERPRINT}"
 make model-monitor-evaluate \
   MODEL_MONITOR_ARGS='--start 2026-11-17T00:00:00Z --end 2026-11-18T00:00:00Z'
 ```

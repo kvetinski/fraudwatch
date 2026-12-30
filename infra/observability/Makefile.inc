@@ -38,7 +38,7 @@ obs-check: ## Verify worker exporters and Prometheus target endpoints
 	@curl --fail --silent --show-error http://127.0.0.1:3000/api/health >/dev/null && echo 'Grafana: OK'
 
 model-monitor-baseline: ## Build reference bins for a legacy exported candidate
-	@$(PY) scripts/model_monitor.py baseline
+	@$(PY) scripts/model_monitor.py baseline $(MODEL_MONITOR_ARGS)
 
 model-monitor-evaluate: ## Persist a drift/quality window (pass MODEL_MONITOR_ARGS='...')
 	@$(PY) scripts/model_monitor.py evaluate $(MODEL_MONITOR_ARGS)

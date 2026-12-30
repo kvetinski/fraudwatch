@@ -24,6 +24,7 @@ mlartifacts
 review
 .env
 .env.*
+infra/k8s/*.env
 *.zip
 *.log
 *.bak

@@ -19,7 +19,7 @@ from mlflow.tracking import MlflowClient
 from mlflow.exceptions import MlflowException
 
 from fraudwatch_ml.features import FEATURE_NAMES
-from fraudwatch_ml.model_integrity import sha256_tree
+from fraudwatch_ml.model_integrity import sha256_tree, verify_portable_model_digest
 from fraudwatch_ml.model_serialization import (
     APPROVED_SKOPS_TRUSTED_TYPES,
     SKLEARN_SERIALIZATION_FORMAT,
@@ -29,18 +29,27 @@ from fraudwatch_ml.scoring import FEATURE_SCHEMA_VERSION
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def verify_existing(output: Path, expected: dict) -> None:
+    """Bind a cached export to the registry run, including after a registry reset."""
+    manifest = json.loads((output / "manifest.json").read_text())
+    for field, value in expected.items():
+        if manifest.get(field) != value:
+            raise ValueError(f"Candidate mismatch in {field}")
+    verify_portable_model_digest(output, manifest)
+    baseline_path = output / "monitoring-baseline.json"
+    if manifest["monitoring_baseline_available"] or baseline_path.exists():
+        baseline = json.loads(baseline_path.read_text())
+        for key in ("model_reference", "model_digest", "feature_schema_version", "dataset_fingerprint"):
+            if baseline["identity"][key] != manifest[key]:
+                raise ValueError(f"Monitoring baseline mismatch in {key}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/candidate-model")
     args = parser.parse_args()
 
     output = args.output.resolve()
-    if output.exists():
-        raise SystemExit(
-            f"Export already exists: {output}. Keep it immutable. "
-            "To export a new candidate, move or rename the existing directory first."
-        )
-
     uri = f"sqlite:///{ROOT / 'mlflow.db'}"
     mlflow.set_tracking_uri(uri)
     mlflow.set_registry_uri(uri)
@@ -48,6 +57,26 @@ def main() -> None:
     client = MlflowClient()
     version = client.get_model_version_by_alias(model_name, "candidate")
     reference = f"models:/{model_name}/{version.version}"
+    identity = {
+        "model_name": model_name,
+        "model_version": str(version.version),
+        "model_reference": reference,
+        "run_id": version.run_id,
+        "feature_names": list(FEATURE_NAMES),
+        "feature_schema_version": FEATURE_SCHEMA_VERSION,
+    }
+    if not version.run_id:
+        raise SystemExit("Cannot verify a candidate without an MLflow run ID")
+    if output.exists():
+        try:
+            verify_existing(output, identity)
+        except (OSError, ValueError, KeyError, TypeError, RuntimeError, AttributeError) as exc:
+            raise SystemExit(
+                f"Cannot reuse {output} for {reference}: {exc}. "
+                "Preserve the existing bundle by moving it aside, then retry."
+            ) from exc
+        print(f"Verified existing export for {reference} at {output}")
+        return
     model = mlflow.sklearn.load_model(reference)
     print(f"MLflow model resolved: {reference}")
 
@@ -93,12 +122,8 @@ def main() -> None:
             # `make model-monitor-baseline` creates the companion baseline.
             baseline = None
         manifest = {
-            "model_name": model_name,
-            "model_version": str(version.version),
-            "model_reference": reference,
+            **identity,
             "model_digest": model_digest,
-            "feature_names": list(FEATURE_NAMES),
-            "feature_schema_version": FEATURE_SCHEMA_VERSION,
             "dataset_fingerprint": (
                 baseline["identity"]["dataset_fingerprint"] if baseline else None
             ),

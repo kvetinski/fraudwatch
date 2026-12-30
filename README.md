@@ -66,6 +66,22 @@ Delayed labels update point-in-time terminal features. Out-of-order
 events block the affected terminal until a verified replay can promote
 new decisions while preserving previous versions.
 
+## Local measurements
+
+One scoring worker, three Kafka partitions, the synthetic model and
+monitoring enabled. Latencies are p95 / p99 in milliseconds.
+
+| Workload | Accepted/s | Decisions/s | HTTP | Send to visible decision | Mean CPU cores | Peak MiB |
+|---|---:|---:|---:|---:|---:|---:|
+| 100/s, median of three 5-minute runs | 100.01 | 99.90 | 16 / 71 | 394 / 552 | 0.70 | 2,310 |
+| 6,000-request uncapped burst | 1,154.48 | 433.69 | 8 / 10 | 8,806 / 8,893 | 1.78 | 2,448 |
+
+The burst finished submitting in 5.2 seconds. Scoring caught up after
+13.8 seconds from the first request. All 96,000 measured IDs had one
+decision and one version. Run `make demo-benchmark` after `make demo-obs`.
+See [individual runs and host conditions](docs/benchmarks.md) and the
+[raw summaries](docs/benchmarks/compose-139ae88.json).
+
 ## Explore the project
 
 | Guide | What to look for |

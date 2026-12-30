@@ -1,0 +1,519 @@
+{
+  "scope": "synthetic logistic regression, no labels, 1 scoring worker, 3 partitions",
+  "app_commit": "139ae888b320c121b3312d232e4aeeef292579bc",
+  "runner_commit": "139ae888b320c121b3312d232e4aeeef292579bc",
+  "model_digest": "sha256:c89ac7eb4ff42956fd6d1a35b574cc850d7e86941d0c0a2d216b9fbb0a983d4c",
+  "os": "Linux",
+  "architecture": "x86_64",
+  "cpu": "AMD Ryzen 7 5800H with Radeon Graphics",
+  "logical_cpus": 16,
+  "ram_bytes": 16136232960,
+  "engine": "20.10.14",
+  "compose": "2.3.3",
+  "warmup_seconds": 30,
+  "poll_delay_ms": 50.0,
+  "concurrency": 8,
+  "terminals_per_run": 128,
+  "steady": [
+    {
+      "started_utc": "2026-12-30T04:46:54.974374+00:00",
+      "target_http_per_s": 100,
+      "events": 30000,
+      "submit_seconds": 299.972618,
+      "through_last_decision_seconds": 300.285713,
+      "accepted_per_s": 100.01,
+      "decisions_per_s": 99.9,
+      "http_ms_p95_p99": [
+        4.133,
+        5.947
+      ],
+      "visible_ms_p95_p99": [
+        368.579,
+        394.903
+      ],
+      "scoring_ms_p95_p99": [
+        36.246,
+        47.708
+      ],
+      "checks": {
+        "transactions": 30000,
+        "delivered": 30000,
+        "decisions": 30000,
+        "versions": 30000,
+        "matching_digest": 30000,
+        "advanced_offsets": 30000,
+        "final_lag": 0,
+        "http_errors": 0,
+        "new_quarantine": 0,
+        "new_blocks": 0
+      },
+      "usage": {
+        "containers": {
+          "grafana": {
+            "samples": 294,
+            "mean_cores": 0.002,
+            "peak_cores": 0.037,
+            "mean_mib": 237.19,
+            "peak_mib": 252.03
+          },
+          "alloy": {
+            "samples": 294,
+            "mean_cores": 0.024,
+            "peak_cores": 0.046,
+            "mean_mib": 70.37,
+            "peak_mib": 71.56
+          },
+          "loki": {
+            "samples": 294,
+            "mean_cores": 0.007,
+            "peak_cores": 0.024,
+            "mean_mib": 134.16,
+            "peak_mib": 151.84
+          },
+          "monitor": {
+            "samples": 294,
+            "mean_cores": 0.017,
+            "peak_cores": 0.267,
+            "mean_mib": 68.65,
+            "peak_mib": 68.84
+          },
+          "prometheus": {
+            "samples": 294,
+            "mean_cores": 0.002,
+            "peak_cores": 0.023,
+            "mean_mib": 40.59,
+            "peak_mib": 44.32
+          },
+          "alertmanager": {
+            "samples": 294,
+            "mean_cores": 0.0,
+            "peak_cores": 0.005,
+            "mean_mib": 16.11,
+            "peak_mib": 16.46
+          },
+          "scoring": {
+            "samples": 294,
+            "mean_cores": 0.122,
+            "peak_cores": 0.416,
+            "mean_mib": 201.12,
+            "peak_mib": 201.77
+          },
+          "labels": {
+            "samples": 294,
+            "mean_cores": 0.02,
+            "peak_cores": 0.284,
+            "mean_mib": 71.44,
+            "peak_mib": 71.5
+          },
+          "ingestion": {
+            "samples": 294,
+            "mean_cores": 0.067,
+            "peak_cores": 0.087,
+            "mean_mib": 8.82,
+            "peak_mib": 9.59
+          },
+          "kafka": {
+            "samples": 294,
+            "mean_cores": 0.24,
+            "peak_cores": 2.468,
+            "mean_mib": 558.65,
+            "peak_mib": 755.91
+          },
+          "model-monitor-evaluator": {
+            "samples": 294,
+            "mean_cores": 0.0,
+            "peak_cores": 0.0,
+            "mean_mib": 153.95,
+            "peak_mib": 154.11
+          },
+          "postgres": {
+            "samples": 294,
+            "mean_cores": 0.184,
+            "peak_cores": 0.921,
+            "mean_mib": 222.34,
+            "peak_mib": 313.32
+          }
+        },
+        "stack_samples": 287,
+        "stack_peak_cores": 3.117,
+        "stack_peak_mib": 2011.37,
+        "stack_mean_cores": 0.685
+      }
+    },
+    {
+      "started_utc": "2026-12-30T04:51:55.614412+00:00",
+      "target_http_per_s": 100,
+      "events": 30000,
+      "submit_seconds": 300.066514,
+      "through_last_decision_seconds": 300.526166,
+      "accepted_per_s": 99.98,
+      "decisions_per_s": 99.82,
+      "http_ms_p95_p99": [
+        16.294,
+        70.536
+      ],
+      "visible_ms_p95_p99": [
+        394.107,
+        551.919
+      ],
+      "scoring_ms_p95_p99": [
+        45.082,
+        89.517
+      ],
+      "checks": {
+        "transactions": 30000,
+        "delivered": 30000,
+        "decisions": 30000,
+        "versions": 30000,
+        "matching_digest": 30000,
+        "advanced_offsets": 30000,
+        "final_lag": 0,
+        "http_errors": 0,
+        "new_quarantine": 0,
+        "new_blocks": 0
+      },
+      "usage": {
+        "containers": {
+          "grafana": {
+            "samples": 294,
+            "mean_cores": 0.003,
+            "peak_cores": 0.123,
+            "mean_mib": 226.07,
+            "peak_mib": 242.24
+          },
+          "alloy": {
+            "samples": 294,
+            "mean_cores": 0.024,
+            "peak_cores": 0.048,
+            "mean_mib": 71.22,
+            "peak_mib": 71.83
+          },
+          "loki": {
+            "samples": 294,
+            "mean_cores": 0.007,
+            "peak_cores": 0.026,
+            "mean_mib": 163.31,
+            "peak_mib": 170.61
+          },
+          "monitor": {
+            "samples": 294,
+            "mean_cores": 0.016,
+            "peak_cores": 0.25,
+            "mean_mib": 68.98,
+            "peak_mib": 78.55
+          },
+          "prometheus": {
+            "samples": 294,
+            "mean_cores": 0.002,
+            "peak_cores": 0.033,
+            "mean_mib": 41.44,
+            "peak_mib": 45.86
+          },
+          "alertmanager": {
+            "samples": 294,
+            "mean_cores": 0.0,
+            "peak_cores": 0.005,
+            "mean_mib": 15.63,
+            "peak_mib": 15.68
+          },
+          "scoring": {
+            "samples": 294,
+            "mean_cores": 0.124,
+            "peak_cores": 0.388,
+            "mean_mib": 193.88,
+            "peak_mib": 200.8
+          },
+          "labels": {
+            "samples": 294,
+            "mean_cores": 0.021,
+            "peak_cores": 0.276,
+            "mean_mib": 71.3,
+            "peak_mib": 77.61
+          },
+          "ingestion": {
+            "samples": 294,
+            "mean_cores": 0.068,
+            "peak_cores": 0.099,
+            "mean_mib": 9.36,
+            "peak_mib": 11.32
+          },
+          "kafka": {
+            "samples": 294,
+            "mean_cores": 0.237,
+            "peak_cores": 2.193,
+            "mean_mib": 764.65,
+            "peak_mib": 885.13
+          },
+          "model-monitor-evaluator": {
+            "samples": 294,
+            "mean_cores": 0.0,
+            "peak_cores": 0.0,
+            "mean_mib": 141.08,
+            "peak_mib": 152.61
+          },
+          "postgres": {
+            "samples": 294,
+            "mean_cores": 0.193,
+            "peak_cores": 0.982,
+            "mean_mib": 347.16,
+            "peak_mib": 437.79
+          }
+        },
+        "stack_samples": 286,
+        "stack_peak_cores": 2.711,
+        "stack_peak_mib": 2309.82,
+        "stack_mean_cores": 0.695
+      }
+    },
+    {
+      "started_utc": "2026-12-30T04:56:56.772336+00:00",
+      "target_http_per_s": 100,
+      "events": 30000,
+      "submit_seconds": 299.968313,
+      "through_last_decision_seconds": 300.275843,
+      "accepted_per_s": 100.01,
+      "decisions_per_s": 99.91,
+      "http_ms_p95_p99": [
+        60.003,
+        119.912
+      ],
+      "visible_ms_p95_p99": [
+        530.518,
+        743.604
+      ],
+      "scoring_ms_p95_p99": [
+        78.499,
+        186.135
+      ],
+      "checks": {
+        "transactions": 30000,
+        "delivered": 30000,
+        "decisions": 30000,
+        "versions": 30000,
+        "matching_digest": 30000,
+        "advanced_offsets": 30000,
+        "final_lag": 0,
+        "http_errors": 0,
+        "new_quarantine": 0,
+        "new_blocks": 0
+      },
+      "usage": {
+        "containers": {
+          "grafana": {
+            "samples": 293,
+            "mean_cores": 0.004,
+            "peak_cores": 0.114,
+            "mean_mib": 208.42,
+            "peak_mib": 211.56
+          },
+          "alloy": {
+            "samples": 293,
+            "mean_cores": 0.024,
+            "peak_cores": 0.048,
+            "mean_mib": 71.09,
+            "peak_mib": 72.01
+          },
+          "loki": {
+            "samples": 293,
+            "mean_cores": 0.007,
+            "peak_cores": 0.109,
+            "mean_mib": 160.26,
+            "peak_mib": 169.98
+          },
+          "monitor": {
+            "samples": 293,
+            "mean_cores": 0.017,
+            "peak_cores": 0.285,
+            "mean_mib": 70.96,
+            "peak_mib": 83.5
+          },
+          "prometheus": {
+            "samples": 293,
+            "mean_cores": 0.002,
+            "peak_cores": 0.031,
+            "mean_mib": 51.61,
+            "peak_mib": 58.82
+          },
+          "alertmanager": {
+            "samples": 293,
+            "mean_cores": 0.0,
+            "peak_cores": 0.005,
+            "mean_mib": 16.33,
+            "peak_mib": 25.25
+          },
+          "scoring": {
+            "samples": 293,
+            "mean_cores": 0.127,
+            "peak_cores": 0.454,
+            "mean_mib": 186.9,
+            "peak_mib": 191.13
+          },
+          "labels": {
+            "samples": 293,
+            "mean_cores": 0.02,
+            "peak_cores": 0.297,
+            "mean_mib": 72.07,
+            "peak_mib": 85.02
+          },
+          "ingestion": {
+            "samples": 293,
+            "mean_cores": 0.07,
+            "peak_cores": 0.106,
+            "mean_mib": 11.34,
+            "peak_mib": 12.41
+          },
+          "kafka": {
+            "samples": 293,
+            "mean_cores": 0.236,
+            "peak_cores": 2.182,
+            "mean_mib": 784.58,
+            "peak_mib": 888.2
+          },
+          "model-monitor-evaluator": {
+            "samples": 293,
+            "mean_cores": 0.0,
+            "peak_cores": 0.0,
+            "mean_mib": 122.92,
+            "peak_mib": 125.32
+          },
+          "postgres": {
+            "samples": 293,
+            "mean_cores": 0.191,
+            "peak_cores": 0.866,
+            "mean_mib": 358.09,
+            "peak_mib": 541.05
+          }
+        },
+        "stack_samples": 285,
+        "stack_peak_cores": 3.163,
+        "stack_peak_mib": 2399.79,
+        "stack_mean_cores": 0.698
+      }
+    }
+  ],
+  "burst": {
+    "started_utc": "2026-12-30T05:01:57.381007+00:00",
+    "target_http_per_s": null,
+    "events": 6000,
+    "submit_seconds": 5.197165,
+    "through_last_decision_seconds": 13.834914,
+    "accepted_per_s": 1154.48,
+    "decisions_per_s": 433.69,
+    "http_ms_p95_p99": [
+      7.979,
+      10.338
+    ],
+    "visible_ms_p95_p99": [
+      8806.237,
+      8893.45
+    ],
+    "scoring_ms_p95_p99": [
+      45.973,
+      49.824
+    ],
+    "checks": {
+      "transactions": 6000,
+      "delivered": 6000,
+      "decisions": 6000,
+      "versions": 6000,
+      "matching_digest": 6000,
+      "advanced_offsets": 6000,
+      "final_lag": 0,
+      "http_errors": 0,
+      "new_quarantine": 0,
+      "new_blocks": 0
+    },
+    "usage": {
+      "containers": {
+        "grafana": {
+          "samples": 14,
+          "mean_cores": 0.002,
+          "peak_cores": 0.01,
+          "mean_mib": 202.96,
+          "peak_mib": 202.96
+        },
+        "alloy": {
+          "samples": 14,
+          "mean_cores": 0.047,
+          "peak_cores": 0.152,
+          "mean_mib": 72.22,
+          "peak_mib": 73.06
+        },
+        "loki": {
+          "samples": 14,
+          "mean_cores": 0.009,
+          "peak_cores": 0.017,
+          "mean_mib": 168.75,
+          "peak_mib": 170.22
+        },
+        "monitor": {
+          "samples": 14,
+          "mean_cores": 0.021,
+          "peak_cores": 0.259,
+          "mean_mib": 70.98,
+          "peak_mib": 71.19
+        },
+        "prometheus": {
+          "samples": 14,
+          "mean_cores": 0.003,
+          "peak_cores": 0.02,
+          "mean_mib": 56.14,
+          "peak_mib": 56.39
+        },
+        "alertmanager": {
+          "samples": 14,
+          "mean_cores": 0.0,
+          "peak_cores": 0.0,
+          "mean_mib": 25.25,
+          "peak_mib": 25.25
+        },
+        "scoring": {
+          "samples": 14,
+          "mean_cores": 0.468,
+          "peak_cores": 0.775,
+          "mean_mib": 188.66,
+          "peak_mib": 189.25
+        },
+        "labels": {
+          "samples": 14,
+          "mean_cores": 0.027,
+          "peak_cores": 0.299,
+          "mean_mib": 72.02,
+          "peak_mib": 72.02
+        },
+        "ingestion": {
+          "samples": 14,
+          "mean_cores": 0.226,
+          "peak_cores": 0.766,
+          "mean_mib": 12.19,
+          "peak_mib": 12.87
+        },
+        "kafka": {
+          "samples": 14,
+          "mean_cores": 0.218,
+          "peak_cores": 2.157,
+          "mean_mib": 788.13,
+          "peak_mib": 859.9
+        },
+        "model-monitor-evaluator": {
+          "samples": 14,
+          "mean_cores": 0.0,
+          "peak_cores": 0.0,
+          "mean_mib": 122.84,
+          "peak_mib": 122.84
+        },
+        "postgres": {
+          "samples": 14,
+          "mean_cores": 0.757,
+          "peak_cores": 1.208,
+          "mean_mib": 588.86,
+          "peak_mib": 611.1
+        }
+      },
+      "stack_samples": 12,
+      "stack_peak_cores": 3.473,
+      "stack_peak_mib": 2448.36,
+      "stack_mean_cores": 1.778
+    }
+  }
+}

@@ -247,3 +247,7 @@ demo-obs: ## Start and verify the demo Grafana and Prometheus stack
 
 demo-down: ## Remove only the disposable demo checkout and its Compose data
 	@$(PYTHON3) scripts/demo.py down
+
+.PHONY: demo-recovery
+demo-recovery: ## Interrupt demo services and verify durable recovery
+	@$(PYTHON3) scripts/demo.py recovery

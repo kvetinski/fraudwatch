@@ -57,7 +57,7 @@ def wait_ready(target, timeout=120):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["up", "check", "obs", "down"])
+    parser.add_argument("action", choices=["up", "check", "obs", "down", "recovery"])
     args = parser.parse_args()
     started = time.monotonic()
     if sys.platform != "linux" or sys.version_info[:2] != (3, 12):
@@ -113,6 +113,8 @@ def main():
     wait_ready("app-check")
     run(".venv/bin/python", ROOT / "scripts/demo_check.py")
     (STATE / "running").touch()
+    if args.action == "recovery":
+        run(".venv/bin/python", ROOT / "scripts/demo_recovery.py")
     if args.action == "obs":
         if not (STATE / "monitoring").exists():
             check_ports(OBS_PORTS)

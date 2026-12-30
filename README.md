@@ -408,113 +408,11 @@ local environment. Do not expose these services publicly. The metric contract
 and incident triage order are documented in
 [`docs/observability.md`](docs/observability.md).
 
-## Quarantine operations
+## Failure recovery
 
-The operator CLI supports inspection, explicit ignore, leased transaction
-resubmission, reconciliation, audited resolution, and payload retention:
-
-```bash
-.venv/bin/python scripts/quarantine.py list
-.venv/bin/python scripts/quarantine.py list --status all --limit 50
-.venv/bin/python scripts/quarantine.py show 1
-.venv/bin/python scripts/quarantine.py show 1 --payload
-.venv/bin/python scripts/quarantine.py ignore 1 \
-  --reason 'unrecoverable malformed source record'
-```
-
-Only resubmit a correction reconstructed from an authoritative source. Send it
-through the ingestion API and outbox, never directly to Kafka:
-
-```bash
-.venv/bin/python scripts/quarantine.py resubmit 1 \
-  --file corrected.json \
-  --url http://127.0.0.1:8080/v1/transactions
-
-.venv/bin/python scripts/quarantine.py reconcile 1
-
-.venv/bin/python scripts/quarantine.py resolve 1 \
-  --note 'replacement verified and scored'
-```
-
-Submission intent and a bounded lease are recorded before the HTTP request.
-After a process crash or uncertain network result, wait for the lease to expire
-and run `reconcile`; it checks the Go transaction, outbox, scored-transaction,
-and decision records. A retry is allowed only when reconciliation proves that
-none of those durable effects exist. Resolution requires a delivered outbox
-event, matching payload hashes, and complete scoring state.
-
-Pending records always retain their original payload. Purge raw payloads for
-resolved or ignored records only after the minimum 30-day retention period:
-
-```bash
-.venv/bin/python scripts/quarantine.py purge --older-than-days 30
-```
-
-The source SHA-256 digest and every audit entry remain after payload purging.
-`ignored` or `resolved` quarantine state does not remove a terminal-order block;
-these are separate safety controls.
-
-For a real local lifecycle smoke test, keep the API and scoring worker running:
-
-```bash
-FRAUDWATCH_INGEST_URL=http://127.0.0.1:8080/v1/transactions \
-  .venv/bin/python scripts/smoke_quarantine_lifecycle.py
-```
-
-The smoke test intentionally leaves resolved quarantine and scored transaction
-records as audit artifacts.
-
-## Terminal reconciliation
-
-Use the dedicated workflow only for a terminal blocked by an out-of-order
-transaction. First freeze the complete transaction and label source under the
-concrete model version and verified byte digest currently resolved by the
-scoring configuration:
-
-```bash
-.venv/bin/python scripts/terminal_reconciliation.py preview TERMINAL_ID \
-  --requested-by "$USER" \
-  --note 'reviewed late-event quarantine'
-```
-
-Save the printed `run_id` and `source_event_sha256`. Replay creates new,
-unpromoted decision versions in event-time and transaction-ID order. It checks
-the online feature builder against an independent calculation before marking
-the run verified:
-
-```bash
-.venv/bin/python scripts/terminal_reconciliation.py replay RUN_ID
-.venv/bin/python scripts/terminal_reconciliation.py show RUN_ID
-```
-
-Review the run and then explicitly confirm the preview hash. Promotion rechecks
-the source and candidate hashes in the same transaction that updates the
-current decision projection, activates valid staged labels, resolves the linked
-ordering quarantines, and removes the terminal block:
-
-```bash
-.venv/bin/python scripts/terminal_reconciliation.py promote RUN_ID \
-  --expected-source-sha256 SOURCE_EVENT_SHA256
-```
-
-Any source change after preview or verification fails closed. Close the stale
-run with an audited reason before creating a fresh preview; this does not
-resolve quarantine or unblock the terminal:
-
-```bash
-.venv/bin/python scripts/terminal_reconciliation.py abandon RUN_ID \
-  --requested-by "$USER" \
-  --note 'source changed; replacing snapshot'
-```
-
-Migration 014 automatically abandons any still-active reconciliation preview
-that predates verified model digests and records the reason in the run audit.
-Create a new preview for that terminal; the terminal remains blocked until a
-new verified run is promoted.
-
-Original decisions remain in `fraud_decision_versions`; `fraud_decisions` is
-only the current projection. Never resolve ordering quarantine manually as a
-substitute for this workflow.
+Run `make demo-recovery` on the isolated demo stack. See the
+[recovery guide](docs/recovery.md) for outage drills, quarantine operations
+and audited terminal reconciliation.
 
 ## Historical replay and evaluation
 

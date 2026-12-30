@@ -28,6 +28,10 @@ POLL_SECONDS = 0.05
 CONCURRENCY = 8
 
 
+class ScoringLag(RuntimeError):
+    """The scoring group has not caught up to the high watermark."""
+
+
 def records(prefix, count):
     start = datetime(2026, 1, 1, tzinfo=timezone.utc)
     for i in range(count):
@@ -61,8 +65,10 @@ def offsets():
         result = {}
         for tp in consumer.committed([TopicPartition(topic, i) for i in partitions], timeout=5):
             low, high = consumer.get_watermark_offsets(tp, timeout=5)
-            if tp.error or (tp.offset if tp.offset >= 0 else low) != high:
-                raise RuntimeError(f"Unexpected scoring lag at {tp} (end {high})")
+            if tp.error:
+                raise RuntimeError(f"Could not read offset at {tp}: {tp.error}")
+            if (tp.offset if tp.offset >= 0 else low) != high:
+                raise ScoringLag(f"Unexpected scoring lag at {tp} (end {high})")
             result[tp.partition] = high
         return result
     finally:

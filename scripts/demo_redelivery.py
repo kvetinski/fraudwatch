@@ -13,7 +13,7 @@ from prometheus_client.parser import text_string_to_metric_families
 import psycopg
 from urllib.request import urlopen
 
-from demo_benchmark import integrity, offsets, records, safety_counts
+from demo_benchmark import ScoringLag, integrity, offsets, records, safety_counts
 from demo_check import API, DSN, demo_services, event, fixture_digest, wait_for_decision
 from demo_recovery import ready, require, stopped
 from fraudwatch_ml.benchmark_replay import post_transaction
@@ -54,12 +54,16 @@ def wait_drained(expected):
     while time.monotonic() < deadline:
         try:
             current = offsets()
-        except RuntimeError:
-            time.sleep(0.5)
-            continue
-        if sum(current.values()) == expected:
-            return
-        raise RuntimeError("The number of committed records changed unexpectedly")
+        except ScoringLag:
+            pass
+        else:
+            # Zero Kafka lag can precede publication of the final outbox batch.
+            total = sum(current.values())
+            if total == expected:
+                return
+            if total > expected:
+                raise RuntimeError(f"Expected {expected} committed records, saw {total}")
+        time.sleep(0.5)
     raise TimeoutError("Group did not catch up")
 
 
@@ -75,9 +79,8 @@ def crash(container, digest):
         wait_for_decision(key, digest)
         try:
             offsets()
-        except RuntimeError as error:
-            if "Unexpected scoring lag" not in str(error):
-                raise
+        except ScoringLag:
+            pass
         else:
             raise RuntimeError("Crash did not leave the offset outstanding")
         print("Decision committed with the Kafka offset still outstanding", flush=True)

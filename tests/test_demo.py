@@ -25,3 +25,15 @@ def test_demo_refuses_to_target_an_existing_compose_project(tmp_path, monkeypatc
         demo.project_name()
     marker.write_text("fwdemo-1234567890abcdef\n")
     assert demo.project_name() == "fwdemo-1234567890abcdef"
+
+
+def test_redelivery_waits_for_last_outbox_batch(monkeypatch):
+    monkeypatch.syspath_prepend(str(demo.ROOT / "scripts"))
+    import demo_redelivery
+
+    offsets = iter([{0: 10}, {0: 12}, {0: 13}])
+    monkeypatch.setattr(demo_redelivery, "offsets", lambda: next(offsets))
+    monkeypatch.setattr(demo_redelivery.time, "sleep", lambda _: None)
+    demo_redelivery.wait_drained(12)
+    with pytest.raises(RuntimeError, match="saw 13"):
+        demo_redelivery.wait_drained(12)

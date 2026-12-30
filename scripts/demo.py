@@ -57,7 +57,7 @@ def wait_ready(target, timeout=120):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["up", "check", "obs", "down", "recovery"])
+    parser.add_argument("action", choices=["up", "check", "obs", "down", "recovery", "benchmark", "quick"])
     args = parser.parse_args()
     started = time.monotonic()
     if sys.platform != "linux" or sys.version_info[:2] != (3, 12):
@@ -113,6 +113,11 @@ def main():
     wait_ready("app-check")
     run(".venv/bin/python", ROOT / "scripts/demo_check.py")
     (STATE / "running").touch()
+    if args.action in ("benchmark", "quick"):
+        output = ROOT / "artifacts" / f"demo-{args.action}.json"
+        extra = ["--quick"] if args.action == "quick" else []
+        run(".venv/bin/python", ROOT / "scripts/demo_benchmark.py", "--output", output, *extra,
+            timeout=1500)
     if args.action == "recovery":
         run(".venv/bin/python", ROOT / "scripts/demo_recovery.py")
     if args.action == "obs":

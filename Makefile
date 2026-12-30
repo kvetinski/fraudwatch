@@ -251,3 +251,10 @@ demo-down: ## Remove only the disposable demo checkout and its Compose data
 .PHONY: demo-recovery
 demo-recovery: ## Interrupt demo services and verify durable recovery
 	@$(PYTHON3) scripts/demo.py recovery
+
+.PHONY: demo-benchmark demo-benchmark-quick
+demo-benchmark: ## Measure three five-minute windows and an uncapped burst
+	@$(PYTHON3) scripts/demo.py benchmark
+
+demo-benchmark-quick: ## Smoke-test the measurement path with one short window
+	@$(PYTHON3) scripts/demo.py quick

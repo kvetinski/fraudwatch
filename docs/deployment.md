@@ -188,3 +188,11 @@ assignment count, and processing-loop heartbeat. If Kafka cannot resolve
 `publishNotReadyAddresses: true`; the controller address must resolve during
 bootstrap. If an old kubectl emits client-skew warnings, install a client within
 one supported minor-version window of the pinned cluster.
+
+## Kind label recovery
+
+After scoring a fresh transaction the ephemeral Kind smoke runs the
+[label probe](../scripts/check_label_recovery.py) in the labels pod. It
+sends malformed bytes followed by a valid delayed label with the same key.
+Success requires one quarantine record, both label projections and a group
+commit past the valid event. The persistent Minikube smoke skips this fault.

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from pathlib import Path
 import socket
 import subprocess
 import sys
@@ -253,6 +254,19 @@ def wait_for_transaction_log(
     )
 
 
+def check_ci_labels(context: str, transaction_id: str, timeout: float) -> None:
+    # Run from inside the disposable cluster. The labels image already has
+    # the Python clients and receives database credentials from its Secret.
+    if context != "kind-fraudwatch-ci":
+        return
+    probe = Path(__file__).with_name("check_label_recovery.py")
+    subprocess.run(
+        ["kubectl", "--context", context, "--namespace", NAMESPACE, "exec", "-i",
+         "deployment/labels", "--", "python", "-", transaction_id],
+        input=probe.read_bytes(), timeout=timeout, check=True,
+    )
+
+
 def smoke(
     context: str,
     timeout: float,
@@ -295,6 +309,7 @@ def smoke(
             database_user=database_user,
             database_name=database_name,
         )
+        check_ci_labels(context, transaction_id, timeout)
         wait_for_observability(urls["prometheus"], timeout)
         wait_for_transaction_log(urls["loki"], transaction_id, timeout)
         return transaction_id

@@ -1,7 +1,6 @@
 """Interrupt only services verified to belong to a disposable demo project."""
 
 from contextlib import contextmanager
-import json
 import os
 from pathlib import Path
 import subprocess
@@ -11,9 +10,9 @@ import time
 from urllib.error import HTTPError
 from urllib.request import urlopen
 
-from confluent_kafka import Consumer, Producer, TopicPartition
 import psycopg
 
+from check_label_recovery import label_recovery
 from demo_check import API, DSN, demo_services, event, fixture_digest, wait_for_decision
 from fraudwatch_ml.benchmark_replay import post_transaction
 
@@ -85,45 +84,6 @@ def outage(name, container, digest):
     print(f"{name} recovered with one decision and version", flush=True)
 
 
-def label_recovery(key):
-    topic = "fraud-labels.v1"
-    producer = Producer({"bootstrap.servers": "127.0.0.1:9092", "enable.idempotence": True})
-    sent = []
-
-    def delivered(error, message):
-        if error:
-            raise RuntimeError(str(error))
-        sent.append((message.partition(), message.offset()))
-
-    label = dict(transaction_id=key, fraud_label=1, observed_at="2026-01-08T00:00:00Z")
-    for data in (b"{", json.dumps(label).encode()):
-        producer.produce(topic, key=key.encode(), value=data, on_delivery=delivered)
-    require(producer.flush(15) == 0, "Label publication timed out")
-    (partition, invalid), valid = sent
-    require(valid == (partition, invalid + 1), "Expected consecutive offsets")
-    consumer = Consumer({"bootstrap.servers": "127.0.0.1:9092",
-                         "group.id": "fraudwatch-labels-v1", "enable.auto.commit": False})
-    try:
-        with psycopg.connect(DSN, autocommit=True) as conn:
-            for _ in range(100):
-                position = consumer.committed([TopicPartition(topic, partition)], timeout=5)[0]
-                if position.offset > valid[1]:
-                    row = conn.execute(
-                        """SELECT (SELECT count(*) FROM event_quarantine WHERE source_topic = %s
-                               AND source_partition = %s AND source_offset = %s),
-                               f.fraud_label, s.fraud_label
-                           FROM fraud_labels f JOIN scored_transactions s USING (transaction_id)
-                           WHERE f.transaction_id = %s""", (topic, partition, invalid, key),
-                    ).fetchone()
-                    require(row == (1, 1, 1), "Missing quarantine or projected label")
-                    print(f"Label partition {partition} advanced past offsets {invalid} and {valid[1]}")
-                    return
-                time.sleep(0.2)
-        raise TimeoutError("Consumer did not advance past the bad label")
-    finally:
-        consumer.close()
-
-
 def main():
     services = demo_services()
     digest = fixture_digest()
@@ -132,7 +92,7 @@ def main():
     tx = dict(event(), occurred_at="2026-01-01T00:00:00Z")
     require(not post_transaction(API, tx, 8), "Unexpected duplicate")
     wait_for_decision(tx["transaction_id"], digest)
-    label_recovery(tx["transaction_id"])
+    label_recovery(tx["transaction_id"], DSN, "127.0.0.1:9092")
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run([sys.executable, Path("scripts/smoke_quarantine_lifecycle.py")],
                        env=dict(os.environ, TMPDIR=tmp), check=True, timeout=180)

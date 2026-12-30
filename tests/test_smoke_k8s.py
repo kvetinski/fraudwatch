@@ -49,3 +49,15 @@ def test_loki_transaction_query_reports_no_matching_streams(monkeypatch):
     )
 
     assert not smoke_k8s.loki_has_transaction_log("http://loki", "missing")
+
+
+def test_label_recovery_is_exclusive_to_ephemeral_kind(monkeypatch):
+    calls = []
+    monkeypatch.setattr(smoke_k8s.subprocess, "run", lambda *args, **kwargs: calls.append((args, kwargs)))
+    smoke_k8s.check_ci_labels("fraudwatch", "local", 60)
+    assert not calls
+    smoke_k8s.check_ci_labels("kind-fraudwatch-ci", "synthetic", 60)
+    (cmd,), options = calls.pop()
+    assert cmd[-5:] == ["deployment/labels", "--", "python", "-", "synthetic"]
+    assert options["check"] and options["timeout"] == 60
+    assert b"label_recovery" in options["input"]

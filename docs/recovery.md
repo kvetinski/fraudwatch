@@ -166,3 +166,26 @@ new verified run is promoted.
 Original decisions remain in `fraud_decision_versions`; `fraud_decisions` is
 only the current projection. Never resolve ordering quarantine manually as a
 substitute for this workflow.
+
+## Crash between commits and rebalance under load
+
+In an idle demo, run `make demo-redelivery`. This additional exercise
+interrupts scoring. Allow about two minutes for group session timeouts.
+Use the same demo revision throughout the drill.
+
+1. Stop the regular scorer after the group drains. Start a disposable
+   process with the same model, group and database. In this process alone,
+   replace the Kafka commit call with an immediate exit after the durable
+   write. Check the database from another connection while lag remains.
+2. Restart the normal scorer. Require one acknowledged duplicate, one
+   decision, one version and an offset advanced by exactly one.
+3. Send 3,000 more transactions while a second worker joins the group.
+   Require two active members sharing three partitions. Send SIGTERM to
+   the second worker, require a clean exit within 60 seconds and wait for
+   the original worker to regain all partitions.
+4. Check all delivered rows, decision versions, model digests and committed
+   offsets. Fail on any new quarantine or terminal block.
+
+The test uses local child processes and changes no production worker code.
+If interrupted, restart the original scorer with `make demo` and inspect
+the group before repeating the test.

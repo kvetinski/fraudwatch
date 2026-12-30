@@ -268,3 +268,7 @@ demo-benchmark-quick: ## Smoke-test the measurement path with one short window
 .PHONY: demo-lag
 demo-lag: ## Grow and drain scoring lag with a two-minute traffic sample
 	@$(PYTHON3) scripts/demo.py lag
+
+.PHONY: demo-redelivery
+demo-redelivery: ## Prove crash recovery, consumer rebalance and bounded shutdown
+	@$(PYTHON3) scripts/demo.py redelivery

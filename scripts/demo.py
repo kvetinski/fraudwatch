@@ -57,7 +57,7 @@ def wait_ready(target, timeout=120):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["up", "check", "obs", "down", "recovery", "benchmark", "quick", "lag"])
+    parser.add_argument("action", choices=["up", "check", "obs", "down", "recovery", "benchmark", "quick", "lag", "redelivery"])
     args = parser.parse_args()
     started = time.monotonic()
     if sys.platform != "linux" or sys.version_info[:2] != (3, 12):
@@ -120,6 +120,8 @@ def main():
             timeout=1500)
     if args.action == "lag":
         run(".venv/bin/python", CHECKOUT / "scripts/demo_lag.py")
+    if args.action == "redelivery":
+        run(".venv/bin/python", CHECKOUT / "scripts/demo_redelivery.py")
     if args.action == "recovery":
         run(".venv/bin/python", CHECKOUT / "scripts/demo_recovery.py")
     if args.action == "obs":

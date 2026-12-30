@@ -37,3 +37,16 @@ def test_gate_restarts_workers_between_runs_and_evaluates_live_full_topology(mon
     (tmp_path / "artifacts/replays/test-scale-1").mkdir(parents=True)
     with pytest.raises(SystemExit):
         historical_gate.main()
+
+
+def test_samples_only_verifies_results_without_starting_full_replay(monkeypatch, tmp_path):
+    from contextlib import nullcontext
+
+    paths = []
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "argv", ["gate", "--prefix", "sample", "--samples-only"])
+    monkeypatch.setattr(historical_gate, "workers", lambda n: nullcontext([]))
+    monkeypatch.setattr(historical_gate, "replay", lambda name, *args, **kwargs: name)
+    monkeypatch.setattr(historical_gate, "compare_samples", paths.extend)
+    historical_gate.main()
+    assert paths == ["sample-scale-1", "sample-scale-2", "sample-scale-3"]

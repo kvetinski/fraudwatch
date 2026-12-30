@@ -21,8 +21,10 @@ make model-bootstrap app-export-model migrate topics
 
 The helper starts new scoring and label workers on ports 9201–9203 and
 9301–9303 for each run. It compares three 9,000-event workloads and
-the full 183 days using the same model. Use `--samples-only` for just
-the three samples. Choose a new prefix per attempt. For resuming an
+the full 183 days using the same model. Use `--samples-only` to compare
+features and scores across all replicas without the full replay. The sample
+report is saved to `artifacts/replays/local-001-scale-1/scaling.json`
+for the example prefix. Choose a new prefix per attempt. For resuming an
 individual manifest use the manual procedure below.
 
 The [evaluation workflow](../.github/workflows/evaluation.yml) supports

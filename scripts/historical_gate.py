@@ -9,7 +9,14 @@ import sys
 import time
 from urllib.request import urlopen
 
-from fraudwatch_ml.benchmark_replay import validate_run_id
+import psycopg
+
+from fraudwatch_ml.benchmark_replay import atomic_write_json, validate_run_id
+
+if __package__:
+    from . import evaluate_replay as evaluator
+else:
+    import evaluate_replay as evaluator
 
 
 def healthy(port):
@@ -69,6 +76,19 @@ def replay(run_id, urls, *, days, limit):
     return Path("artifacts/replays") / run_id / "manifest.json"
 
 
+def compare_samples(paths):
+    samples = [evaluator.load_manifest(path) for path in paths]
+    # With no full replay, use the first sample as the reference for the
+    # model, schema, topic and input mode. Compare all three sets of decisions.
+    with psycopg.connect(os.getenv("DATABASE_URL", evaluator.DEFAULT_DATABASE_URL)) as conn:
+        report = evaluator.compare_scaling_runs(conn, samples, samples[0])
+    config = samples[0]["configuration"]
+    report["model"] = {key: config["model"][key] for key in ("reference", "digest")}
+    output = paths[0].with_name("scaling.json")
+    atomic_write_json(output, report)
+    print(f"Verified identical features and scores across all three samples. Saved {output}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--prefix", required=True)
@@ -84,7 +104,8 @@ def main():
         with workers(replicas) as urls:
             manifests.append(replay(name, urls, days=9, limit=1000))
     if args.samples_only:
-        print("Three sample runs complete. The full evaluation was not requested.")
+        compare_samples(manifests)
+        print("The full evaluation was not requested.")
         return
     with workers(3) as urls:
         replay(full, urls, days=183, limit=0)

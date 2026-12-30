@@ -111,15 +111,15 @@ def main():
         else:
             run("make", "app-up", timeout=900)
     wait_ready("app-check")
-    run(".venv/bin/python", ROOT / "scripts/demo_check.py")
+    run(".venv/bin/python", CHECKOUT / "scripts/demo_check.py")
     (STATE / "running").touch()
     if args.action in ("benchmark", "quick"):
         output = ROOT / "artifacts" / f"demo-{args.action}.json"
         extra = ["--quick"] if args.action == "quick" else []
-        run(".venv/bin/python", ROOT / "scripts/demo_benchmark.py", "--output", output, *extra,
+        run(".venv/bin/python", CHECKOUT / "scripts/demo_benchmark.py", "--output", output, *extra,
             timeout=1500)
     if args.action == "recovery":
-        run(".venv/bin/python", ROOT / "scripts/demo_recovery.py")
+        run(".venv/bin/python", CHECKOUT / "scripts/demo_recovery.py")
     if args.action == "obs":
         if not (STATE / "monitoring").exists():
             check_ports(OBS_PORTS)

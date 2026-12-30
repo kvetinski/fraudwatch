@@ -35,3 +35,6 @@ mlruns/
 .idea/
 .vscode/
 *~
+
+# Isolated synthetic checkout
+.fraudwatch-demo/

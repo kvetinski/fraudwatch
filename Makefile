@@ -234,3 +234,16 @@ setup: check install data up migrate topics go-deps model-bootstrap ## Bootstrap
 -include infra/Makefile.app.inc
 
 -include infra/k8s/Makefile.inc
+
+.PHONY: demo demo-check demo-obs demo-down
+demo: ## Start an isolated synthetic stack and verify a transaction
+	@$(PYTHON3) scripts/demo.py up
+
+demo-check: ## Check the running demo with a new transaction
+	@$(PYTHON3) scripts/demo.py check
+
+demo-obs: ## Start and verify the demo Grafana and Prometheus stack
+	@$(PYTHON3) scripts/demo.py obs
+
+demo-down: ## Remove only the disposable demo checkout and its Compose data
+	@$(PYTHON3) scripts/demo.py down

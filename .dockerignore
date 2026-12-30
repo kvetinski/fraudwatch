@@ -2,6 +2,7 @@
 # classic Docker builder; the Dockerfile-specific copy documents the same rule.
 .git
 .venv
+.fraudwatch-demo
 .venv/**
 __pycache__
 **/__pycache__

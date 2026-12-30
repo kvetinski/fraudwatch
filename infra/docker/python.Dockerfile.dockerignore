@@ -1,6 +1,7 @@
 # Prevent copying data, credentials, local MLflow state and test artifacts.
 .git
 .venv
+.fraudwatch-demo
 .venv/**
 __pycache__
 **/__pycache__

@@ -8,7 +8,7 @@ discovery.relabel "fraudwatch" {
 
   rule {
     source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
-    regex         = "infra"
+    regex         = "infra|fwdemo-[a-f0-9]{16}"
     action        = "keep"
   }
 

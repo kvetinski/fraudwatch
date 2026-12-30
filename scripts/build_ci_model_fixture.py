@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a small synthetic model bundle for clean-checkout CI only."""
+"""Build a small synthetic model bundle for clean-checkout CI and isolated local demos."""
 
 from __future__ import annotations
 
@@ -92,7 +92,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     build(args.output.resolve())
-    print(f"CI model fixture created: {args.output}")
+    print(f"Synthetic model fixture created: {args.output}")
 
 
 if __name__ == "__main__":

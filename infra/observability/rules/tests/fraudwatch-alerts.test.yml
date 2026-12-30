@@ -247,3 +247,69 @@ tests:
       - eval_time: 20m
         alertname: FraudWatchModelQualityRegression
         exp_alerts: []
+
+  - name: monitor stops refreshing and deployments fail
+    interval: 1m
+    input_series:
+      - series: 'fraudwatch_monitor_last_success_unixtime'
+        values: '0+0x10'
+      - series: 'kube_deployment_status_replicas_unavailable{namespace="fraudwatch",deployment="scoring"}'
+        values: '1+0x10'
+      - series: 'kube_pod_container_status_waiting_reason{namespace="fraudwatch",reason="CrashLoopBackOff",container="worker",pod="scoring-1"}'
+        values: '1+0x10'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: FraudWatchMonitorStale
+        exp_alerts:
+          - exp_labels: {severity: critical, service: fraudwatch}
+            exp_annotations:
+              summary: "FraudWatch independent monitoring is stale"
+              description: "Kafka and PostgreSQL state has not been collected successfully for more than two minutes."
+      - eval_time: 6m
+        alertname: FraudWatchKubernetesDeploymentUnavailable
+        exp_alerts:
+          - exp_labels: {namespace: fraudwatch, deployment: scoring, severity: critical, service: fraudwatch}
+            exp_annotations:
+              summary: "FraudWatch Kubernetes deployment is unavailable"
+              description: "Deployment scoring has unavailable replicas for five minutes."
+      - eval_time: 6m
+        alertname: FraudWatchKubernetesCrashLoop
+        exp_alerts:
+          - exp_labels: {namespace: fraudwatch, reason: CrashLoopBackOff, container: worker, pod: scoring-1, severity: critical, service: fraudwatch}
+            exp_annotations:
+              summary: "FraudWatch container is crash-looping"
+              description: "Container worker in pod scoring-1 is in CrashLoopBackOff."
+
+  - name: delayed label stays pending beyond one day
+    interval: 1m
+    input_series:
+      - series: 'fraudwatch_pending_label_oldest_age_seconds'
+        values: '90000+0x35'
+    alert_rule_test:
+      - eval_time: 32m
+        alertname: FraudWatchPendingLabelOld
+        exp_alerts:
+          - exp_labels: {severity: warning, service: fraudwatch}
+            exp_annotations:
+              summary: "FraudWatch pending label is unexpectedly old"
+              description: "A valid delayed label has waited over one day for its transaction."
+
+  - name: slow HTTP acceptance with significant traffic
+    interval: 1m
+    input_series:
+      - series: 'fraudwatch_ingestion_request_duration_seconds_bucket{le="0.25"}'
+        values: '0+5x15'
+      - series: 'fraudwatch_ingestion_request_duration_seconds_bucket{le="0.5"}'
+        values: '0+100x15'
+      - series: 'fraudwatch_ingestion_request_duration_seconds_bucket{le="+Inf"}'
+        values: '0+100x15'
+      - series: 'fraudwatch_ingestion_request_duration_seconds_count'
+        values: '0+100x15'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: FraudWatchIngestionLatencyHigh
+        exp_alerts:
+          - exp_labels: {severity: warning, service: fraudwatch}
+            exp_annotations:
+              summary: "FraudWatch ingestion p95 latency exceeds 250 ms"
+              description: "HTTP acceptance through the PostgreSQL commit boundary is persistently slow."

@@ -2,9 +2,13 @@
 """Print FraudWatch alert rules evaluated by the running local Prometheus."""
 import json
 import sys
-from urllib.error import URLError
+from collections import Counter
+from pathlib import Path
 from urllib.request import urlopen
 
+import yaml
+
+RULE_FILE = Path(__file__).resolve().parents[1] / "infra/observability/rules/fraudwatch-alerts.yml"
 BASE = "http://127.0.0.1:9090"
 
 
@@ -18,24 +22,36 @@ def fetch(path):
 
 def main():
     groups = fetch("/api/v1/rules?type=alert")["groups"]
-    rules = [r for g in groups for r in g.get("rules", [])
-             if g.get("name") == "fraudwatch-operational"]
-    print(f"FraudWatch alert rules loaded: {len(rules)}")
-    for rule in rules:
+    configured = yaml.safe_load(RULE_FILE.read_text(encoding="utf-8"))["groups"]
+    expected = Counter(
+        (group["name"], rule["alert"])
+        for group in configured for rule in group["rules"] if "alert" in rule
+    )
+    loaded = [
+        (group["name"], rule)
+        for group in groups if group["name"].startswith("fraudwatch-")
+        for rule in group["rules"]
+    ]
+    actual = Counter((group, rule["name"]) for group, rule in loaded)
+    print(f"FraudWatch alert rules loaded: {len(loaded)}")
+    for _, rule in loaded:
         print(f"  {rule['name']:<40} {rule.get('state', 'unknown')}")
-    if len(rules) != 10:
-        raise RuntimeError("Expected 10 FraudWatch alert rules; check configuration")
+    if not expected or actual != expected:
+        raise RuntimeError(
+            f"Rule mismatch. Missing {list((expected - actual).elements())}, "
+            f"unexpected {list((actual - expected).elements())}"
+        )
     firing = fetch("/api/v1/alerts")["alerts"]
     ours = [a for a in firing if a.get("labels", {}).get("service") == "fraudwatch"]
     print(f"\nActive FraudWatch alerts: {len(ours)}")
     for a in ours:
         print(f"  {a['labels'].get('alertname')}: {a['state']}")
-    print("\nNote: without Alertmanager, these alerts are evaluated but no notifications are delivered.")
+    print("\nLocal Alertmanager routes alerts to a dashboard-only receiver.")
 
 
 if __name__ == "__main__":
     try:
         main()
-    except (URLError, KeyError, RuntimeError, TimeoutError) as exc:
+    except (OSError, KeyError, RuntimeError, yaml.YAMLError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         sys.exit(1)

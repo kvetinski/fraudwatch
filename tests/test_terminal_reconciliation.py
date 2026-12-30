@@ -1,5 +1,6 @@
 """Integration coverage for audited terminal replay and atomic promotion."""
 
+from datetime import timezone
 import json
 import os
 import uuid
@@ -141,7 +142,8 @@ def _cleanup(conn, terminal_id: str, transaction_ids: list[str]) -> None:
     )
 
 
-def test_replay_preserves_original_and_promotes_atomically():
+@pytest.mark.parametrize("session_zone", ["UTC", "Europe/Minsk"])
+def test_replay_preserves_original_and_promotes_atomically(session_zone):
     dsn = os.getenv("TEST_DATABASE_URL")
     if not dsn:
         pytest.skip("TEST_DATABASE_URL not configured")
@@ -163,6 +165,7 @@ def test_replay_preserves_original_and_promotes_atomically():
     )
 
     with psycopg.connect(dsn, autocommit=True) as conn:
+        conn.execute("SELECT set_config('TimeZone', %s, false)", (session_zone,))
         try:
             assert _process(
                 conn, scorer, payloads[original_id], terminal_id, offsets[0]
@@ -290,7 +293,7 @@ def test_replay_preserves_original_and_promotes_atomically():
             ).fetchone()
             assert label_projection[0] == 1
             assert (
-                label_projection[1].isoformat()
+                label_projection[1].astimezone(timezone.utc).isoformat()
                 == "2018-04-09T00:00:00+00:00"
             )
 

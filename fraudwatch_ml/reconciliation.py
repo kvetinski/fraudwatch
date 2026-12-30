@@ -737,7 +737,7 @@ def _reference_features(
     transactions: tuple[TransactionSource, ...],
     labels: dict[str, LabelSource],
 ) -> np.ndarray:
-    at = pd.Timestamp(current.occurred_at)
+    at = pd.Timestamp(_utc(current.occurred_at))
     base = base_features_one(at, current.event.amount)
     values = []
     for days in TERMINAL_WINDOWS_DAYS:

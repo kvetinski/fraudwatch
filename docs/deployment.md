@@ -8,10 +8,10 @@ kernels can wedge published localhost ports after large image imports or node
 restarts even when the API server is healthy inside the node; upgrade Docker
 if Minikube SSH or Kind API TLS accepts TCP but never completes its handshake.
 
-`scripts/image_identity.py` derives the application revision from only the
-inputs copied into images. Deployment and documentation edits therefore do not
-retag unchanged runtime images. Scoring/model-monitor identities also include
-the model tree digest. `make app-identity` prints the exact values.
+`scripts/image_identity.py` uses the Git commit for the application revision.
+Uncommitted changes to image inputs add a content fingerprint. The scoring
+and model-monitor tags also include both model and bundle digests.
+`make app-identity` prints the exact values.
 
 ## Persistent Minikube lifecycle
 
@@ -24,7 +24,8 @@ make k8s-local-smoke
 ```
 
 The first command is unnecessary if a trusted immutable bundle already exists.
-`k8s-local-secrets` refuses to overwrite an existing file. The deployment
+`k8s-local-secrets` preserves existing credentials and adds the Grafana
+password to older files when missing. The deployment
 orchestrator validates required keys, rejects example placeholders, proves both
 database URLs agree with the PostgreSQL user, password, database, host, and
 port, and checks that the read-only URL enables
@@ -42,11 +43,28 @@ make k8s-local-delete CONFIRM=fraudwatch
 
 ## Ephemeral Kind lifecycle
 
+Use the Kind version pinned in [CI](../.github/workflows/ci.yml) (v0.33.0)
+and a kubectl client matching the pinned node (v1.36). Kind v0.22.0 can
+start that node but fail during image loading with
+`failed to detect containerd snapshotter`. Check `kind version` before
+building. Use a fresh checkout without an existing model bundle and make
+sure the cluster name `fraudwatch-ci` is unused.
+
 ```bash
-make k8s-ci-up K8S_CI_SECRET_ENV=/path/to/ignored-ci.env
+make install
+.venv/bin/python scripts/build_ci_model_fixture.py --output artifacts/candidate-model
+workdir=$(mktemp -d)
+export KUBECONFIG="$workdir/config"
+.venv/bin/python scripts/init_k8s_secrets.py "$workdir/ci.env"
+make k8s-ci-up K8S_CI_SECRET_ENV="$workdir/ci.env"
 make k8s-ci-smoke
 make k8s-ci-delete
+unset KUBECONFIG
 ```
+
+Run these commands in a separate shell to preserve your usual context.
+If a command fails, inspect the cluster before running `make k8s-ci-delete`.
+Discard the temporary directory with its credentials when finished.
 
 Kind uses the pinned node image in `infra/k8s/Makefile.inc` and context
 `kind-fraudwatch-ci`. The GitHub workflow generates both its random Secret and

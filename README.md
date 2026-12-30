@@ -35,6 +35,7 @@ score illustrates the pipeline and has no fraud-risk interpretation.
 make demo-check      # repeat with a fresh ID
 make demo-obs        # start Grafana, Prometheus, Alertmanager, Loki and Alloy
 make demo-recovery   # run five failure drills on the demo stack
+make demo-redelivery # test a crash between commits and a live rebalance
 make demo-down       # discard the demo checkout and its volumes
 ```
 
@@ -81,6 +82,20 @@ The burst finished submitting in 5.2 seconds. Scoring caught up after
 decision and one version. Run `make demo-benchmark` after `make demo-obs`.
 See [individual runs and host conditions](docs/benchmarks.md) and the
 [raw summaries](docs/benchmarks/compose-139ae88.json).
+
+## What recovery looks like
+
+These Grafana panels cover the same five minutes. After the burst,
+`make demo-lag` sent 12,000 more requests and stopped scoring for 40 seconds.
+The scoring health check dropped while ingestion continued.
+
+![Services dashboard showing a scoring outage, HTTP rate and latency](docs/images/services.png)
+
+The first lag spike came from the burst. The larger spike came from the
+pause. At restart, 4,090 delivered events were waiting for decisions.
+All three partitions drained and the drill verified all 12,000 decisions.
+
+![Streaming dashboard showing both lag spikes and zero final group lag](docs/images/streaming.png)
 
 ## Explore the project
 

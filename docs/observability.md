@@ -6,6 +6,36 @@ independent monitor queries committed Kafka group offsets and read-only
 PostgreSQL snapshots, so lag and backlog state remain fresh when a worker
 stops, crashes, or rebalances.
 
+## Reproduce the dashboard captures
+
+Start the [demo](demo.md), then run these commands in order. Allow about
+19 minutes after startup for the [benchmark](benchmarks.md) and lag drill.
+
+```bash
+make demo-obs
+make demo-benchmark
+make demo-lag
+```
+
+Wait for another two Prometheus scrapes. In Grafana select the same
+five-minute interval on **Services** and **Streaming**, ending after lag
+returns to zero. For just the second spike, skip the benchmark.
+
+- [Services](images/services.png) shows the scoring scrape failing during
+  the planned interruption. The rate and percentile panels use rolling
+  five-minute windows. Their worker rates can stay positive across a
+  brief outage. The benchmark client measures each HTTP request separately.
+- [Streaming](images/streaming.png) shows per-partition lag during the
+  uncapped burst and again during the 40-second pause. At the end of the
+  pause a database query found 4,090 delivered events without a decision.
+  The lag panel samples offset differences on a different schedule.
+  The drill then verified 12,000 decisions, versions and matching digests,
+  with no remaining lag.
+
+Both captures were recorded on 30 December 2026 from 04:59:51 to
+05:04:51 UTC with the synthetic model. The interruption began after the
+last benchmark window completed.
+
 ## Metric semantics
 
 - `fraudwatch_ingestion_requests_total` is recorded after a final API outcome.

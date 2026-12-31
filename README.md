@@ -118,3 +118,7 @@ and external alert delivery are outside the demo. Keep it on a trusted
 machine. CI uses synthetic data and checks delivery, metrics and logs in Kind.
 The full model evaluation requires separate data, trained weights and
 compatible replay reports.
+
+## License
+
+FraudWatch is licensed under the [MIT License](LICENSE).

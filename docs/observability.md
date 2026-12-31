@@ -73,17 +73,24 @@ portable model SHA-256 digest and writes the baseline beside the model.
 
 The evaluator persists score PSI, PSI for every feature, sample and positive
 counts, label coverage, fraud prevalence, AP, ROC-AUC, precision@1%,
-recall@1%, and relative quality degradation. Initial thresholds are:
+recall@1%, and relative quality degradation.
 
-- PSI warning above `0.20`;
-- PSI critical above `0.30`;
-- quality degradation above `20%`; and
-- no drift or quality alert below 1,000 window samples or 20 delayed-label
-  positives. The dashboard also shows the labeled sample count and coverage so
-  operators can judge the strength of quality estimates above that minimum.
+The [monitoring defaults](../fraudwatch_ml/model_monitoring.py) require
+at least 1,000 samples and 20 positive delayed labels in a window before
+drift or quality alerts can fire. The
+[alert rules](../infra/observability/rules/fraudwatch-alerts.yml) require
+each condition to persist for 15 minutes.
 
-These are starting thresholds informed by the Phase 3.12 full replay. Re-tune
-them after representative production windows accumulate.
+- **Drift warning** when the highest score or feature PSI exceeds `0.20`
+  and is at most `0.30`.
+- **Critical drift** when that PSI exceeds `0.30`.
+- **Critical quality regression** when a monitored metric drops by more
+  than `20%` relative to its validation baseline.
+
+Tune these defaults against representative labeled windows. Check the
+dashboard's labeled sample count and coverage when interpreting alerts.
+The [historical evaluation](replay.md#evaluation-status) uses separate
+acceptance criteria.
 
 ## Local operation
 

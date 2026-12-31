@@ -2,10 +2,11 @@
 
 [![CI](https://github.com/kvetinski/fraudwatch/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/kvetinski/fraudwatch/actions/workflows/ci.yml)
 
-What happens to a payment when the scoring worker stops? FraudWatch
-accepts the transaction in Go, keeps a durable outbox in PostgreSQL and
-scores it asynchronously in Python. Kafka buffers the work while the scorer
-is offline. You can stop the worker and verify recovery locally.
+FraudWatch scores payment transactions for fraud. The Go API keeps
+accepting transactions when Python scoring workers stop. A PostgreSQL
+outbox and Kafka buffer the work until scoring resumes.
+
+[Run the demo](#try-it) · [Explore the architecture](#architecture) · [See what the model missed](docs/holdout.md)
 
 ## Try it
 
@@ -83,6 +84,21 @@ decision and one version. Run `make demo-benchmark` after `make demo-obs`.
 See [individual runs and host conditions](docs/benchmarks.md) and the
 [raw summaries](docs/benchmarks/compose-139ae88.json).
 
+## Model performance
+
+In a separate [183-day replay](docs/replay.md#evaluation-status), three
+workers scored **1,754,155 simulated transactions** with a trained gradient
+boosting model. Every feature and score matched the offline calculation.
+
+The highest-scoring 1% of September transactions contained **66.00% of
+frauds and 81.14% of fraudulent value**. Of 2,879 alerts, 1,681 were frauds
+(58.39% precision). Doubling the queue added 78 frauds and 2,801 false alerts.
+
+![September precision–recall curve and coverage of fraud cases and amounts by review budget](docs/images/holdout.png)
+
+The [holdout analysis](docs/holdout.md) breaks down the 866 missed cases,
+compares six review budgets and shows how to reproduce the results offline.
+
 ## What recovery looks like
 
 These Grafana panels cover the same five minutes. After the burst,
@@ -106,7 +122,8 @@ All three partitions drained and the drill verified all 12,000 decisions.
 | [Contracts](contracts/README.md) | JSON Schemas and shared validation fixtures |
 | [Recovery](docs/recovery.md) | Broker and database outages, quarantine and reconciliation |
 | [Development](docs/development.md) | Model training, API, Compose, tests and cleanup |
-| [Historical replay](docs/replay.md) | Scaling, feature parity and holdout evaluation |
+| [Historical replay](docs/replay.md) | Replica scaling, feature parity and acceptance checks |
+| [Model evaluation](docs/holdout.md) | Precision, recall, fraud value and errors by scenario |
 | [Observability](docs/observability.md) | Metrics, dashboards, alert thresholds and logs |
 | [Kubernetes](docs/deployment.md) | Persistent Minikube, ephemeral Kind CI, rollouts and rollback |
 
@@ -116,8 +133,8 @@ This is a local engineering project. PostgreSQL and Kafka run as single
 instances. API authentication, TLS, managed secrets, high availability
 and external alert delivery are outside the demo. Keep it on a trusted
 machine. CI uses synthetic data and checks delivery, metrics and logs in Kind.
-The full model evaluation requires separate data, trained weights and
-compatible replay reports.
+The model evaluation uses the Handbook simulation. The review budgets
+describe a retrospective ranking of one month of simulated payments.
 
 ## License
 

@@ -111,6 +111,11 @@ class ParityAccumulator:
             )
 
 
+def review_order(scores: np.ndarray, transaction_ids: np.ndarray) -> np.ndarray:
+    """Rank descending scores, resolving ties by the original ID as text."""
+    return np.lexsort((transaction_ids.astype(str), -scores))
+
+
 def holdout_metrics(
     labels: np.ndarray,
     scores: np.ndarray,
@@ -122,8 +127,7 @@ def holdout_metrics(
     if not len(labels) or len({len(labels), len(scores), len(transaction_ids), len(scenarios)}) != 1:
         raise ValueError("Holdout arrays must be nonempty and equal length")
     alert_count = max(1, int(np.ceil(len(scores) * alert_fraction)))
-    # Stable tie break is part of the report contract.
-    selected = np.lexsort((transaction_ids.astype(str), -scores))[:alert_count]
+    selected = review_order(scores, transaction_ids)[:alert_count]
     selected_mask = np.zeros(len(scores), dtype=bool)
     selected_mask[selected] = True
     fraud_mask = labels == 1

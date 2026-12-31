@@ -1,0 +1,450 @@
+{
+  "run_id": "v2-20261231-full",
+  "generated_at": "2026-12-31T12:59:55.473282+03:00",
+  "source_commit": "a0a22eb0a57b746f73084186ee4e3fa0db40da23",
+  "mode": "kafka",
+  "source_report_schema": "fraudwatch.phase-3.12-report.v2",
+  "source_report_sha256": "sha256:e03e3fa57ce649469dba756f5a5a7a756889ea897fe14cbb104bc521b425804f",
+  "source_manifest_sha256": {
+    "v2-20261231-scale-1": "sha256:e6318ce818ce5272a4514ccee0df65ae8fe290dd2c54800815c67916698352c2",
+    "v2-20261231-scale-2": "sha256:86b5b48a791dd5540b571bcbb7c4aea812b9a653832f1d1d9af35b38b4966a97",
+    "v2-20261231-scale-3": "sha256:09991dc1d7a3bc8392a90bf0700cee8ce4e1f7e6243a4896dc23cf39798e2256",
+    "v2-20261231-full": "sha256:294ef6b7bcd36fa6e6e207d4b20fa6011b5a172d1bf8c39af5c5a2426f8635e3"
+  },
+  "dataset": {
+    "revision": "6e67dbd0a3bfe0d7ec33abc4bce5f37cd4ff0d6a",
+    "end_date": "2018-09-30",
+    "per_day": null,
+    "sha256": "0bb97a492f5c40fad869579a2defb2b81af8c563d2e86f6f7ec23e40eb98b97b",
+    "source_days": 183,
+    "start_date": "2018-04-01"
+  },
+  "model": {
+    "bundle_digest": "sha256:c064b379ff867d6acb4b23cfb72c0861f072c51c7aa39f556dd79c4021c43c96",
+    "digest": "sha256:5e786ad694a9c4588df97999864dc0da997e5c7721b9e72bcae86034605031bd",
+    "reference": "models:/fraudwatch-hgb/1"
+  },
+  "topology": {
+    "brokers": 1,
+    "consumer_groups": {
+      "fraudwatch-labels-v1": {
+        "assignments": [
+          {
+            "partition": 0,
+            "topic": "fraud-labels.v1"
+          },
+          {
+            "partition": 1,
+            "topic": "fraud-labels.v1"
+          },
+          {
+            "partition": 2,
+            "topic": "fraud-labels.v1"
+          }
+        ],
+        "members": 3,
+        "partition_assignor": "range",
+        "state": "STABLE"
+      },
+      "fraudwatch-scoring-v1": {
+        "assignments": [
+          {
+            "partition": 0,
+            "topic": "transactions.v1"
+          },
+          {
+            "partition": 1,
+            "topic": "transactions.v1"
+          },
+          {
+            "partition": 2,
+            "topic": "transactions.v1"
+          }
+        ],
+        "members": 3,
+        "partition_assignor": "range",
+        "state": "STABLE"
+      }
+    },
+    "label_delay_days": 7,
+    "topics": {
+      "fraud-labels.v1": {
+        "partitions": 3
+      },
+      "transactions.v1": {
+        "partitions": 3
+      }
+    }
+  },
+  "host": {
+    "cpu": "AMD Ryzen 7 5800H with Radeon Graphics",
+    "logical_cpus": 16,
+    "memory_total_bytes": 16136232960,
+    "platform": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
+    "postgres_bytes": {
+      "database": 6266771123,
+      "fraud_decision_versions": 1781342208,
+      "fraud_decisions": 1386864640,
+      "fraud_labels": 270983168,
+      "scored_transactions": 511713280,
+      "valid_event_ledger": 2307063808
+    }
+  },
+  "outcomes": {
+    "decisions": 1754155,
+    "feature_schema_versions": [
+      "v1"
+    ],
+    "labels": 1754155,
+    "model_digests": [
+      "sha256:5e786ad694a9c4588df97999864dc0da997e5c7721b9e72bcae86034605031bd"
+    ],
+    "model_references": [
+      "models:/fraudwatch-hgb/1"
+    ],
+    "pending_labels": 0,
+    "quarantines": 0,
+    "terminal_blocks": 0
+  },
+  "correctness": {
+    "feature_atol": 1e-06,
+    "max_feature_absolute_error": 0.0,
+    "max_score_absolute_error": 0.0,
+    "records_compared": 1754155,
+    "score_atol": 1e-10,
+    "score_rtol": 1e-08
+  },
+  "runtime_model_evidence": {
+    "attempts_verified": 1,
+    "checkpoints_verified": 190,
+    "completion_verified": true,
+    "expected_identity": {
+      "feature_schema_version": "v1",
+      "model_digest": "sha256:5e786ad694a9c4588df97999864dc0da997e5c7721b9e72bcae86034605031bd",
+      "model_reference": "models:/fraudwatch-hgb/1"
+    },
+    "worker_count": 3
+  },
+  "performance": {
+    "attempts": 1,
+    "end_to_end_transactions_per_second": 641.9553836962613,
+    "inferred_finish_attempts": 0,
+    "inferred_work_entries": 0,
+    "interrupted_attempts": 0,
+    "label_path_seconds": 262.122347,
+    "labels": 1754155,
+    "max_daily_lag_drain_seconds": 16.615572,
+    "replay_attempt_seconds": 2732.518559,
+    "replay_measured_work_seconds": 2659.497515,
+    "transaction_acknowledged_per_second": 732.8911583069435,
+    "transaction_path_seconds": 2393.472728,
+    "transactions": 1754155
+  },
+  "worker_metrics": {
+    "feature_build": {
+      "mean_ms": 0.037772170563033974,
+      "p95_ms_histogram": 0.09502410603805647,
+      "samples": 1754155
+    },
+    "history_lookup": {
+      "mean_ms": 0.536289589701592,
+      "p95_ms_histogram": 0.9914065619128186,
+      "samples": 1754155
+    },
+    "inference": {
+      "mean_ms": 1.1035801560021765,
+      "p95_ms_histogram": 1.931781206682717,
+      "samples": 1754155
+    },
+    "kafka_commit": {
+      "mean_ms": 0.45993228739537384,
+      "p95_ms_histogram": 0.8976634790003171,
+      "samples": 1754155
+    },
+    "parse": {
+      "mean_ms": 0.05111502025362595,
+      "p95_ms_histogram": 0.09521723243624985,
+      "samples": 1754155
+    },
+    "prechecks": {
+      "mean_ms": 0.8326630923783849,
+      "p95_ms_histogram": 0.9952368534450733,
+      "samples": 1754155
+    },
+    "process_total": {
+      "mean_ms": 18.18078945746305,
+      "p95_ms_histogram": 46.87756336752702,
+      "samples": 1754155
+    },
+    "total": {
+      "mean_ms": 18.640721744858443,
+      "p95_ms_histogram": 47.024894769288856,
+      "samples": 1754155
+    },
+    "write_commit": {
+      "mean_ms": 0.7161326123706246,
+      "p95_ms_histogram": 0.9809932349181458,
+      "samples": 1754155
+    }
+  },
+  "scaling": {
+    "compared_transactions": 9000,
+    "identical": true,
+    "max_feature_absolute_error": 0.0,
+    "max_score_absolute_error": 0.0,
+    "runs": [
+      {
+        "attempts": 1,
+        "end_to_end_transactions_per_second": 310.8819565666818,
+        "inferred_finish_attempts": 0,
+        "inferred_work_entries": 0,
+        "interrupted_attempts": 0,
+        "label_path_seconds": 2.37225,
+        "labels": 9000,
+        "max_daily_lag_drain_seconds": 3.035625,
+        "replay_attempt_seconds": 28.949895,
+        "replay_measured_work_seconds": 28.276393,
+        "replicas": 1,
+        "run_id": "v2-20261231-scale-1",
+        "transaction_acknowledged_per_second": 348.88827139972113,
+        "transaction_path_seconds": 25.796224,
+        "transactions": 9000
+      },
+      {
+        "attempts": 1,
+        "end_to_end_transactions_per_second": 410.17051517507855,
+        "inferred_finish_attempts": 0,
+        "inferred_work_entries": 0,
+        "interrupted_attempts": 0,
+        "label_path_seconds": 2.886095,
+        "labels": 9000,
+        "max_daily_lag_drain_seconds": 2.047168,
+        "replay_attempt_seconds": 21.942094,
+        "replay_measured_work_seconds": 21.198936,
+        "replicas": 2,
+        "run_id": "v2-20261231-scale-2",
+        "transaction_acknowledged_per_second": 497.1475057087724,
+        "transaction_path_seconds": 18.103279,
+        "transactions": 9000
+      },
+      {
+        "attempts": 1,
+        "end_to_end_transactions_per_second": 603.355946220337,
+        "inferred_finish_attempts": 0,
+        "inferred_work_entries": 0,
+        "interrupted_attempts": 0,
+        "label_path_seconds": 2.370102,
+        "labels": 9000,
+        "max_daily_lag_drain_seconds": 1.277663,
+        "replay_attempt_seconds": 14.916568,
+        "replay_measured_work_seconds": 14.194766,
+        "replicas": 3,
+        "run_id": "v2-20261231-scale-3",
+        "transaction_acknowledged_per_second": 781.7183524365032,
+        "transaction_path_seconds": 11.513098,
+        "transactions": 9000
+      }
+    ]
+  },
+  "september_holdout": {
+    "alert_count": 2879,
+    "alert_fraction": 0.01,
+    "average_precision": 0.6262832118103535,
+    "brier_score": 0.004466974893544416,
+    "calibration_quantile_bins": [
+      {
+        "mean_predicted_probability": 0.0016950775333283194,
+        "observed_fraud_fraction": 0.001679897229816529
+      },
+      {
+        "mean_predicted_probability": 0.0018811865471568003,
+        "observed_fraud_fraction": 0.001724264436128843
+      },
+      {
+        "mean_predicted_probability": 0.002202516775237267,
+        "observed_fraud_fraction": 0.002139969881905366
+      },
+      {
+        "mean_predicted_probability": 0.0023196312373119942,
+        "observed_fraud_fraction": 0.002031797632955758
+      },
+      {
+        "mean_predicted_probability": 0.0025037889815700803,
+        "observed_fraud_fraction": 0.0022142106906634118
+      },
+      {
+        "mean_predicted_probability": 0.0025884234009563695,
+        "observed_fraud_fraction": 0.0028639190942855866
+      },
+      {
+        "mean_predicted_probability": 0.002755393691193597,
+        "observed_fraud_fraction": 0.002774502323645696
+      },
+      {
+        "mean_predicted_probability": 0.0030012352919411,
+        "observed_fraud_fraction": 0.002922247347364759
+      },
+      {
+        "mean_predicted_probability": 0.003608473839599494,
+        "observed_fraud_fraction": 0.003573907009021513
+      },
+      {
+        "mean_predicted_probability": 0.06925809192489896,
+        "observed_fraud_fraction": 0.06675943642372587
+      }
+    ],
+    "fraud_count": 2547,
+    "fraud_prevalence": 0.008847651568573641,
+    "frauds_detected": 1681,
+    "precision_at_1pct": 0.5838832928100035,
+    "recall_at_1pct": 0.6599921476246564,
+    "records": 287873,
+    "roc_auc": 0.8765315604346039,
+    "scenario_recall": {
+      "1": {
+        "detected": 144,
+        "fraud_cases": 144,
+        "recall": 1.0
+      },
+      "2": {
+        "detected": 1106,
+        "fraud_cases": 1636,
+        "recall": 0.676039119804401
+      },
+      "3": {
+        "detected": 431,
+        "fraud_cases": 767,
+        "recall": 0.5619295958279009
+      }
+    }
+  },
+  "phase_gates": {
+    "full_replay_time": {
+      "observed": 2732.518559,
+      "passed": true,
+      "target": "< 3600 seconds"
+    },
+    "lag_drain": {
+      "observed": 16.615572,
+      "passed": true,
+      "target": "< 300 seconds"
+    },
+    "processing_p95": {
+      "observed": 47.024894769288856,
+      "passed": true,
+      "target": "< 100 ms"
+    },
+    "replica_result_identity": {
+      "observed": true,
+      "passed": true,
+      "target": "identical with 1/2/3 replicas"
+    },
+    "runtime_model_identity": {
+      "observed": {
+        "active_workers": 3,
+        "attempts_verified": 1,
+        "checkpoints_verified": 190
+      },
+      "passed": true,
+      "target": "all replay attempts and active workers match pinned bytes"
+    },
+    "three_replica_throughput": {
+      "observed": 781.7183524365032,
+      "passed": true,
+      "target": ">= 500 acknowledged tx/s"
+    }
+  },
+  "phase_gate_summary": {
+    "failed": [],
+    "passed": true
+  },
+  "additional_checks": {
+    "fraudwatch-scoring-v1": {
+      "topic": "transactions.v1",
+      "partitions": {
+        "0": {
+          "low": 0,
+          "end": 606555,
+          "committed": 606555,
+          "lag": 0
+        },
+        "1": {
+          "low": 0,
+          "end": 593710,
+          "committed": 593710,
+          "lag": 0
+        },
+        "2": {
+          "low": 0,
+          "end": 580890,
+          "committed": 580890,
+          "lag": 0
+        }
+      },
+      "total_including_samples": 1781155
+    },
+    "fraudwatch-labels-v1": {
+      "topic": "fraud-labels.v1",
+      "partitions": {
+        "0": {
+          "low": 0,
+          "end": 593897,
+          "committed": 593897,
+          "lag": 0
+        },
+        "1": {
+          "low": 0,
+          "end": 593492,
+          "committed": 593492,
+          "lag": 0
+        },
+        "2": {
+          "low": 0,
+          "end": 593766,
+          "committed": 593766,
+          "lag": 0
+        }
+      },
+      "total_including_samples": 1781155
+    },
+    "database": {
+      "single_version_matching_digest": 1754155,
+      "matching_projected_labels": 1754155,
+      "global_pending_labels": 0,
+      "global_quarantines": 0,
+      "global_terminal_blocks": 0
+    },
+    "worker_events": {
+      "fraudwatch_scoring_events_total_scored": 1754155,
+      "fraudwatch_scoring_events_total_duplicate": 0,
+      "fraudwatch_scoring_events_total_quarantined": 0,
+      "fraudwatch_labels_events_total_inserted": 1754155,
+      "fraudwatch_labels_events_total_duplicate": 0,
+      "fraudwatch_labels_events_total_quarantined": 0
+    },
+    "scoring_ms_histogram": {
+      "p95": 47.024894769288856,
+      "p99": 64.61263736263713
+    },
+    "scoring_histogram_cumulative_seconds": {
+      "0.0001": 0,
+      "0.00025": 0,
+      "0.0005": 0,
+      "0.001": 0,
+      "0.002": 0,
+      "0.003": 2,
+      "0.005": 19871,
+      "0.0075": 218558,
+      "0.01": 400608,
+      "0.02": 1055654,
+      "0.05": 1733688,
+      "0.1": 1743698,
+      "0.25": 1753130,
+      "0.5": 1753836,
+      "1.0": 1754132,
+      "5.0": 1754155,
+      "inf": 1754155
+    },
+    "measured_utc": "2026-12-31T09:58:51.490537+00:00"
+  }
+}

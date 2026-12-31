@@ -1,0 +1,183 @@
+{
+  "average_precision": 0.6262832118103535,
+  "brier_score": 0.004466974893544416,
+  "false_positives_with_prior_terminal_fraud_at_1pct": 739,
+  "fraud_count": 2547,
+  "fraud_prevalence": 0.008847651568573641,
+  "model_digest": "sha256:5e786ad694a9c4588df97999864dc0da997e5c7721b9e72bcae86034605031bd",
+  "records": 287873,
+  "review_budgets": [
+    {
+      "alert_count": 1440,
+      "amount_coverage": 0.3871728192687812,
+      "false_positives": 252,
+      "flagged_fraud_amount": 127720.86,
+      "fraud_amount": 329880.75,
+      "fraud_count": 2547,
+      "frauds_detected": 1188,
+      "frauds_missed": 1359,
+      "lift": 93.24508244994111,
+      "missed_fraud_amount": 202159.89,
+      "precision": 0.825,
+      "recall": 0.4664310954063604,
+      "review_fraction": 0.005,
+      "splits_score_tie": true
+    },
+    {
+      "alert_count": 2879,
+      "amount_coverage": 0.8113675926831135,
+      "false_positives": 1198,
+      "flagged_fraud_amount": 267654.55,
+      "fraud_amount": 329880.75,
+      "fraud_count": 2547,
+      "frauds_detected": 1681,
+      "frauds_missed": 866,
+      "lift": 65.9930251869235,
+      "missed_fraud_amount": 62226.2,
+      "precision": 0.5838832928100035,
+      "recall": 0.6599921476246564,
+      "review_fraction": 0.01,
+      "splits_score_tie": false
+    },
+    {
+      "alert_count": 5758,
+      "amount_coverage": 0.8406833984705079,
+      "false_positives": 3999,
+      "flagged_fraud_amount": 277325.27,
+      "fraud_amount": 329880.75,
+      "fraud_count": 2547,
+      "frauds_detected": 1759,
+      "frauds_missed": 788,
+      "lift": 34.52758218435409,
+      "missed_fraud_amount": 52555.48,
+      "precision": 0.30548801667245573,
+      "recall": 0.690616411464468,
+      "review_fraction": 0.02,
+      "splits_score_tie": false
+    },
+    {
+      "alert_count": 8637,
+      "amount_coverage": 0.8508739900706543,
+      "false_positives": 6851,
+      "flagged_fraud_amount": 280686.95,
+      "fraud_amount": 329880.75,
+      "fraud_count": 2547,
+      "frauds_detected": 1786,
+      "frauds_missed": 761,
+      "lift": 23.371711874647108,
+      "missed_fraud_amount": 49193.8,
+      "precision": 0.20678476322797268,
+      "recall": 0.7012171181782489,
+      "review_fraction": 0.03,
+      "splits_score_tie": false
+    },
+    {
+      "alert_count": 14394,
+      "amount_coverage": 0.8674708057381342,
+      "false_positives": 12562,
+      "flagged_fraud_amount": 286161.92,
+      "fraud_amount": 329880.75,
+      "fraud_count": 2547,
+      "frauds_detected": 1832,
+      "frauds_missed": 715,
+      "lift": 14.38520183479582,
+      "missed_fraud_amount": 43718.83,
+      "precision": 0.12727525357787967,
+      "recall": 0.7192775814683942,
+      "review_fraction": 0.05,
+      "splits_score_tie": true
+    },
+    {
+      "alert_count": 28788,
+      "amount_coverage": 0.897041673392582,
+      "false_positives": 26868,
+      "flagged_fraud_amount": 295916.78,
+      "fraud_amount": 329880.75,
+      "fraud_count": 2547,
+      "frauds_detected": 1920,
+      "frauds_missed": 627,
+      "lift": 7.538097031334056,
+      "missed_fraud_amount": 33963.97,
+      "precision": 0.06669445602334306,
+      "recall": 0.7538280329799765,
+      "review_fraction": 0.1,
+      "splits_score_tie": true
+    }
+  ],
+  "roc_auc": 0.8765315604346039,
+  "run_id": "v2-20261231-full",
+  "scenarios_at_1pct": {
+    "1": {
+      "amount_coverage": 1.0,
+      "flagged_fraud_amount": 33814.88,
+      "fraud_amount": 33814.88,
+      "fraud_count": 144,
+      "frauds_detected": 144,
+      "frauds_missed": 0,
+      "missed_fraud_amount": 0.0,
+      "recall": 1.0
+    },
+    "2": {
+      "amount_coverage": 0.6765093218198162,
+      "flagged_fraud_amount": 58032.37,
+      "fraud_amount": 85782.07,
+      "fraud_count": 1636,
+      "frauds_detected": 1106,
+      "frauds_missed": 530,
+      "missed_fraud_amount": 27749.7,
+      "recall": 0.676039119804401
+    },
+    "3": {
+      "amount_coverage": 0.8360477602173824,
+      "flagged_fraud_amount": 175807.3,
+      "fraud_amount": 210283.8,
+      "fraud_count": 767,
+      "frauds_detected": 431,
+      "frauds_missed": 336,
+      "missed_fraud_amount": 34476.5,
+      "recall": 0.5619295958279009
+    }
+  },
+  "slices_at_1pct": {
+    "scenario_2_no_prior_terminal_fraud": {
+      "amount_coverage": 0.009202318919199775,
+      "flagged_fraud_amount": 208.99,
+      "fraud_amount": 22710.58,
+      "fraud_count": 418,
+      "frauds_detected": 1,
+      "frauds_missed": 417,
+      "missed_fraud_amount": 22501.59,
+      "recall": 0.0023923444976076554
+    },
+    "scenario_2_prior_terminal_fraud": {
+      "amount_coverage": 0.9167910889690413,
+      "flagged_fraud_amount": 57823.38,
+      "fraud_amount": 63071.49,
+      "fraud_count": 1218,
+      "frauds_detected": 1105,
+      "frauds_missed": 113,
+      "missed_fraud_amount": 5248.11,
+      "recall": 0.9072249589490968
+    },
+    "scenario_3_amount_above_220": {
+      "amount_coverage": 0.99840370467192,
+      "flagged_fraud_amount": 167089.1,
+      "fraud_amount": 167356.25,
+      "fraud_count": 389,
+      "frauds_detected": 388,
+      "frauds_missed": 1,
+      "missed_fraud_amount": 267.15,
+      "recall": 0.9974293059125964
+    },
+    "scenario_3_amount_at_most_220": {
+      "amount_coverage": 0.20309102196608006,
+      "flagged_fraud_amount": 8718.2,
+      "fraud_amount": 42927.55,
+      "fraud_count": 378,
+      "frauds_detected": 43,
+      "frauds_missed": 335,
+      "missed_fraud_amount": 34209.35,
+      "recall": 0.11375661375661375
+    }
+  }
+}

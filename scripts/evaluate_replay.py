@@ -29,8 +29,8 @@ from fraudwatch_ml.features import FEATURE_NAMES
 from fraudwatch_ml.historical_evaluation import (
     ParityAccumulator,
     StreamingFeatureBuilder,
-    holdout_metrics,
 )
+from fraudwatch_ml.holdout import write_analysis
 from fraudwatch_ml.model_integrity import sha256_tree
 
 
@@ -775,13 +775,17 @@ def markdown_report(report: dict) -> str:
         "",
         "## September holdout",
         "",
-        f"- Records: {holdout['records']:,}; "
-        f"prevalence: {holdout['fraud_prevalence']:.4%}",
+        f"- {holdout['fraud_count']:,} frauds in {holdout['records']:,} transactions "
+        f"({holdout['fraud_prevalence']:.4%})",
         f"- Average precision: {holdout['average_precision']:.6f}",
         f"- ROC-AUC: {holdout['roc_auc']:.6f}",
         f"- Brier score: {holdout['brier_score']:.6f}",
         f"- Precision@1%: {holdout['precision_at_1pct']:.4%}",
         f"- Recall@1%: {holdout['recall_at_1pct']:.4%}",
+        "",
+        "![Precision, recall and fraud coverage by review budget](holdout.png)",
+        "",
+        "[Review budgets, amounts and scenario errors](holdout-analysis.json)",
         "",
         "### Fraud-scenario recall",
         "",
@@ -896,6 +900,8 @@ def main() -> int:
     holdout_scores = []
     holdout_ids = []
     holdout_scenarios = []
+    holdout_amounts = []
+    holdout_terminal_frauds = []
     with psycopg.connect(args.database_url, autocommit=True) as conn:
         for offset in range(config["dataset"]["source_days"]):
             day = start + timedelta(days=offset)
@@ -964,6 +970,10 @@ def main() -> int:
                 holdout_scores.extend(actual_scores)
                 holdout_ids.extend(frame["TRANSACTION_ID"].astype(str))
                 holdout_scenarios.extend(frame["TX_FRAUD_SCENARIO"].astype(int))
+                holdout_amounts.extend(frame["TX_AMOUNT"].astype(float))
+                holdout_terminal_frauds.extend(
+                    actual_features[:, FEATURE_NAMES.index("terminal_30d_fraud_count")]
+                )
             print(f"verified {day}: {len(frame)} rows", flush=True)
 
         scaling = compare_scaling_runs(conn, scaling_manifests, manifest)
@@ -979,11 +989,17 @@ def main() -> int:
         worker_metrics = collect_worker_metrics(args.metrics_url)
         resources = workstation_resources(conn)
 
-    holdout = holdout_metrics(
-        np.asarray(holdout_labels, dtype=np.int8),
-        np.asarray(holdout_scores, dtype=np.float64),
-        np.asarray(holdout_ids),
-        np.asarray(holdout_scenarios, dtype=np.int8),
+    output_dir = (args.output_dir or manifest_path.parent).resolve()
+    holdout = write_analysis(
+        output_dir=output_dir,
+        model_digest=actual_digest,
+        run_id=args.run_id,
+        labels=np.asarray(holdout_labels, dtype=np.int8),
+        scores=np.asarray(holdout_scores, dtype=np.float64),
+        transaction_ids=np.asarray(holdout_ids),
+        scenarios=np.asarray(holdout_scenarios, dtype=np.int8),
+        amounts=np.asarray(holdout_amounts),
+        terminal_frauds=np.asarray(holdout_terminal_frauds),
     )
     three_replica_tps = None
     if scaling:
@@ -1066,8 +1082,6 @@ def main() -> int:
             "failed": failed_gates,
         },
     }
-    output_dir = (args.output_dir or manifest_path.parent).resolve()
-    output_dir.mkdir(parents=True, exist_ok=True)
     json_path = output_dir / "phase-3.12-report.json"
     markdown_path = output_dir / "phase-3.12-report.md"
     atomic_write_json(json_path, report)
